@@ -1,0 +1,47 @@
+{
+  "stellenangebotsart": "ARBEIT",
+  "stellenangebotsTitel": "Softwareentwickler (m/w/d)",
+  "quereinstiegGeeignet": false,
+  "stellenangebotsBeschreibung": "RADIODATA ist ein in Berlin ansässiges, mittelständisches, technisch innovatives Unternehmen. Wir entwickeln, fertigen und vertreiben sicherheitsrelevante Funksysteme für Kunden wie Feuerwehr, Polizei, Versorgungsunternehmen und Industrie.\n\nZur Verstärkung unseres Teams suchen wir zum nächstmöglichen Zeitpunkt eine/n\n\n**Softwareentwickler (m/w/d)**\n\n**Ihr Profil:**\n\n• Hochschul-/Fachhochschulabschluss in Informatik oder Nachrichtentechnik, oder alternativ einschlägige Berufserfahrung\n\n• Fundiertes Wissen in der Anwendung objektorientierter Methoden\n\n• Erfahrung im Bereich Embedded-Entwicklung auf Mikrokontrollern und DSPs ohne Betriebssystem\n\n• Erfahrung in Entwicklung unter LINUX\n\n• Erfahrung in der Verwendung von TCP/IP-Kommunikation (BSD-Sockets)\n\n• Verständnis von Abläufen in Protokollstacks, wie sie z.B. in Funksystemen eingesetzt werden (TETRA, GSM, DMR Tier III usw.)\n\n• Erfahrung in nebenläufiger Programmierung (Multithreading)\n\n• Schnelle Auffassungsgabe, selbstständige Arbeitsweise, zielorientiertes Denken sowie Flexibilität, Belastbarkeit und Teamfähigkeit\n\n**Ihre Aufgaben:**\n\n• Software-Architektur, -Design, -Implementierung und – Fehlerbehebung im Rahmen von embedded und nicht-embedded Softwareumgebungen\n\n• Betreuung einer auf Yocto basierenden embedded LINUX Distribution\n\n• Im Rahmen kundenspezifischer Projekte, im Team und dennoch eigenverantwortlich Software entwickeln\n\n**Was wir bieten:**\n\n• Mitarbeit in einem ehrgeizigen, wachsenden Unternehmen\n\n• Mitgestaltung des Erfolges in einer hochmotivierten Entwicklungsabteilung\n\n• Intensive Unterstützung durch ein erfahrenes Team\n\n• Eine leistungsgerechte Vergütung\n\n\n\nBewerbung mit vollständigen Unterlagen und Gehaltsvorstellung bitte an folgende Adresse: \n\nRADIODATA GmbH, Herr Malte Langermann\n\nmlangermann@radiodata.biz",
+  "arbeitszeitSchichtNachtWochenende": false,
+  "arbeitszeitTeilzeitAbend": false,
+  "arbeitszeitTeilzeitNachmittag": false,
+  "arbeitszeitTeilzeitVormittag": false,
+  "arbeitszeitTeilzeitFlexibel": false,
+  "arbeitszeitVollzeit": true,
+  "eintrittszeitraum": {
+    "von": "2026-11-12"
+  },
+  "verguetungsangabe": "KEINE_ANGABEN",
+  "vertragsdauer": "UNBEFRISTET",
+  "istGeringfuegigeBeschaeftigung": false,
+  "istBehinderungGefordert": false,
+  "stellenlokationen": [
+    {
+      "adresse": {
+        "strasse": "Newtonstr.",
+        "hausnummer": "18",
+        "plz": "12489",
+        "ort": "Berlin",
+        "region": "BERLIN",
+        "land": "DEUTSCHLAND"
+      },
+      "breite": 52.4318919,
+      "laenge": 13.5306496
+    }
+  ],
+  "istPrivateArbeitsvermittlung": false,
+  "istArbeitnehmerUeberlassung": false,
+  "veroeffentlichungszeitraum": {
+    "von": "2025-06-18"
+  },
+  "datumErsteVeroeffentlichung": "2025-07-01",
+  "aenderungsdatum": "2026-11-12T08:21:06.372",
+  "istBetreut": true,
+  "hauptberuf": "Softwareentwickler/in",
+  "firma": "RADIODATA GmbH",
+  "arbeitgeberKundennummerHash": "ouczFwc1g-DYBxRGlt2rX3VFppL3ywm6eMqpm-xi8bg=",
+  "allianzpartnerUrl": "http://www.arbeitsagentur.de",
+  "allianzpartnerName": "arbeitsagentur.de",
+  "referenznummer": "10000-1202838080-S"
+}

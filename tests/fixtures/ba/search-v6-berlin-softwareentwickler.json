@@ -1,0 +1,357 @@
+{
+  "ergebnisliste": [
+    {
+      "stellenangebotsart": "ARBEIT",
+      "stellenangebotsTitel": "Softwareentwickler (m/w/d)",
+      "quereinstiegGeeignet": false,
+      "arbeitszeitSchichtNachtWochenende": false,
+      "arbeitszeitTeilzeitAbend": false,
+      "arbeitszeitTeilzeitNachmittag": false,
+      "arbeitszeitTeilzeitVormittag": false,
+      "arbeitszeitTeilzeitFlexibel": false,
+      "arbeitszeitVollzeit": true,
+      "eintrittszeitraum": {
+        "von": "2026-11-09"
+      },
+      "verguetungsangabe": "KEINE_ANGABEN",
+      "vertragsdauer": "KEINE_ANGABE",
+      "istGeringfuegigeBeschaeftigung": false,
+      "stellenlokationen": [
+        {
+          "adresse": {
+            "plz": "10115",
+            "ort": "Berlin",
+            "region": "BERLIN",
+            "land": "DEUTSCHLAND"
+          },
+          "breite": 52.5319761,
+          "laenge": 13.3867379
+        }
+      ],
+      "homeofficemoeglich": false,
+      "veroeffentlichungszeitraum": {
+        "von": "2026-11-09"
+      },
+      "datumErsteVeroeffentlichung": "2026-11-09",
+      "aenderungsdatum": "2026-11-09T07:48:28.994",
+      "externeURL": "https://www.yourfirm.de/job/detail/YF-48852/?utm_source=bundesagentur&utm_medium=unpaid-partner&utm_campaign=000",
+      "hauptberuf": "Softwareentwickler/in",
+      "alternativBeruf1": "EDV-Fachkraft",
+      "alternativBeruf2": "Software-Architect",
+      "firma": "bayoonet AG",
+      "referenznummer": "12117-YF-48852-YF-S",
+      "entfernung": 3,
+      "alleBerufe": [
+        "Softwareentwickler/in",
+        "Software-Architect",
+        "EDV-Fachkraft"
+      ]
+    },
+    {
+      "stellenangebotsart": "ARBEIT",
+      "stellenangebotsTitel": "Softwareentwickler (m/w/d)",
+      "quereinstiegGeeignet": false,
+      "arbeitszeitSchichtNachtWochenende": false,
+      "arbeitszeitTeilzeitAbend": false,
+      "arbeitszeitTeilzeitNachmittag": false,
+      "arbeitszeitTeilzeitVormittag": false,
+      "arbeitszeitTeilzeitFlexibel": false,
+      "arbeitszeitVollzeit": true,
+      "eintrittszeitraum": {
+        "von": "2026-11-12"
+      },
+      "verguetungsangabe": "KEINE_ANGABEN",
+      "vertragsdauer": "UNBEFRISTET",
+      "istGeringfuegigeBeschaeftigung": false,
+      "stellenlokationen": [
+        {
+          "adresse": {
+            "strasse": "Newtonstr.",
+            "hausnummer": "18",
+            "plz": "12489",
+            "ort": "Berlin",
+            "region": "BERLIN",
+            "land": "DEUTSCHLAND"
+          },
+          "breite": 52.4318919,
+          "laenge": 13.5306496
+        }
+      ],
+      "veroeffentlichungszeitraum": {
+        "von": "2025-06-18"
+      },
+      "datumErsteVeroeffentlichung": "2025-07-01",
+      "aenderungsdatum": "2026-11-12T08:21:06.372",
+      "hauptberuf": "Softwareentwickler/in",
+      "firma": "RADIODATA GmbH",
+      "arbeitgeberKundennummerHash": "ouczFwc1g-DYBxRGlt2rX3VFppL3ywm6eMqpm-xi8bg=",
+      "referenznummer": "10000-1202838080-S",
+      "entfernung": 11,
+      "alleBerufe": [
+        "Softwareentwickler/in"
+      ]
+    },
+    {
+      "stellenangebotsart": "ARBEIT",
+      "stellenangebotsTitel": "Senior-Softwareentwickler (m/w/d)",
+      "quereinstiegGeeignet": false,
+      "arbeitszeitVollzeit": true,
+      "eintrittszeitraum": {
+        "von": "2026-10-06"
+      },
+      "verguetungsangabe": "JAHRESGEHALT",
+      "artDerVerguetung": "FESTGEHALT",
+      "festgehalt": 60000.0,
+      "vertragsdauer": "KEINE_ANGABE",
+      "istGeringfuegigeBeschaeftigung": false,
+      "stellenlokationen": [
+        {
+          "adresse": {
+            "ort": "Berlin",
+            "region": "BERLIN",
+            "land": "DEUTSCHLAND"
+          },
+          "breite": 52.492683263,
+          "laenge": 13.402575309
+        }
+      ],
+      "chiffrenummer": "39797",
+      "veroeffentlichungszeitraum": {
+        "von": "2026-10-06"
+      },
+      "datumErsteVeroeffentlichung": "2026-10-06",
+      "aenderungsdatum": "2026-10-06T17:58:27.553",
+      "hauptberuf": "Softwareentwickler/in",
+      "firma": "Actief Personalmanagement GmbH Berlin",
+      "arbeitgeberKundennummerHash": "4-X1WX8mxAO5-RD8xof2-UkPSpeUXDA8Nkx6sL-QOh0=",
+      "referenznummer": "12384-975234242-S",
+      "entfernung": 3,
+      "alleBerufe": [
+        "Softwareentwickler/in"
+      ]
+    },
+    {
+      "stellenangebotsart": "ARBEIT",
+      "stellenangebotsTitel": "Softwareentwickler:in tomedo",
+      "quereinstiegGeeignet": false,
+      "arbeitszeitSchichtNachtWochenende": false,
+      "arbeitszeitTeilzeitAbend": false,
+      "arbeitszeitTeilzeitNachmittag": true,
+      "arbeitszeitTeilzeitVormittag": true,
+      "arbeitszeitTeilzeitFlexibel": false,
+      "arbeitszeitVollzeit": true,
+      "eintrittszeitraum": {
+        "von": "2026-11-05"
+      },
+      "verguetungsangabe": "KEINE_ANGABEN",
+      "vertragsdauer": "UNBEFRISTET",
+      "istGeringfuegigeBeschaeftigung": false,
+      "stellenlokationen": [
+        {
+          "adresse": {
+            "plz": "10115",
+            "ort": "Berlin",
+            "region": "BERLIN",
+            "land": "DEUTSCHLAND"
+          },
+          "breite": 52.5319761,
+          "laenge": 13.3867379
+        }
+      ],
+      "homeofficemoeglich": false,
+      "chiffrenummer": "2476519",
+      "veroeffentlichungszeitraum": {
+        "von": "2026-11-05"
+      },
+      "datumErsteVeroeffentlichung": "2026-11-05",
+      "aenderungsdatum": "2026-11-05T14:13:31.950",
+      "externeURL": "https://www.jobexport.de/job/5291401.html?exp=81&cid=4299e68f-7e2d-4685-b4c6-405493cec8d7",
+      "hauptberuf": "Softwareentwickler/in",
+      "firma": "zollsoft GmbH",
+      "referenznummer": "13635-4299e68f_JB5291401-S",
+      "entfernung": 3,
+      "alleBerufe": [
+        "Softwareentwickler/in"
+      ]
+    },
+    {
+      "stellenangebotsart": "ARBEIT",
+      "stellenangebotsTitel": "Embedded Software Entwickler (m/w/d)",
+      "quereinstiegGeeignet": false,
+      "arbeitszeitVollzeit": true,
+      "eintrittszeitraum": {
+        "von": "2026-12-01"
+      },
+      "verguetungsangabe": "JAHRESGEHALT",
+      "artDerVerguetung": "GEHALTSSPANNE",
+      "gehaltsspanneVon": 55000.0,
+      "gehaltsspanneBis": 75000.0,
+      "vertragsdauer": "KEINE_ANGABE",
+      "istGeringfuegigeBeschaeftigung": false,
+      "stellenlokationen": [
+        {
+          "adresse": {
+            "plz": "10115",
+            "ort": "Berlin",
+            "region": "BERLIN",
+            "land": "DEUTSCHLAND"
+          },
+          "breite": 52.531976082,
+          "laenge": 13.38673791
+        }
+      ],
+      "chiffrenummer": "VA48-47789-BSD",
+      "veroeffentlichungszeitraum": {
+        "von": "2026-12-01"
+      },
+      "datumErsteVeroeffentlichung": "2026-12-01",
+      "aenderungsdatum": "2026-12-01T07:55:06.044",
+      "hauptberuf": "Softwareentwickler/in",
+      "firma": "FERCHAU GmbH Niederlassung Berlin",
+      "arbeitgeberKundennummerHash": "ghZVs9M8h2dsXvNyd43YMIt1UhKeus7vPcJS99oqLzc=",
+      "referenznummer": "12265-399943_JB5310490-S",
+      "entfernung": 3,
+      "alleBerufe": [
+        "Softwareentwickler/in"
+      ]
+    },
+    {
+      "stellenangebotsart": "ARBEIT",
+      "stellenangebotsTitel": "DevOps Softwareentwickler (m/w/d)",
+      "quereinstiegGeeignet": false,
+      "arbeitszeitVollzeit": true,
+      "eintrittszeitraum": {
+        "von": "2026-11-30"
+      },
+      "verguetungsangabe": "JAHRESGEHALT",
+      "artDerVerguetung": "GEHALTSSPANNE",
+      "gehaltsspanneVon": 50000.0,
+      "gehaltsspanneBis": 75000.0,
+      "vertragsdauer": "KEINE_ANGABE",
+      "istGeringfuegigeBeschaeftigung": false,
+      "stellenlokationen": [
+        {
+          "adresse": {
+            "plz": "12489",
+            "ort": "Berlin",
+            "region": "BERLIN",
+            "land": "DEUTSCHLAND"
+          },
+          "breite": 52.435920336,
+          "laenge": 13.542341496
+        }
+      ],
+      "chiffrenummer": "VA38-21261-BRB",
+      "veroeffentlichungszeitraum": {
+        "von": "2026-11-30"
+      },
+      "datumErsteVeroeffentlichung": "2026-11-30",
+      "aenderungsdatum": "2026-11-30T07:45:00.819",
+      "hauptberuf": "Softwareentwickler/in",
+      "firma": "FERCHAU GmbH Niederlassung Berlin",
+      "arbeitgeberKundennummerHash": "ghZVs9M8h2dsXvNyd43YMIt1UhKeus7vPcJS99oqLzc=",
+      "referenznummer": "12265-487858_JB5309268-S",
+      "entfernung": 12,
+      "alleBerufe": [
+        "Softwareentwickler/in"
+      ]
+    },
+    {
+      "stellenangebotsart": "ARBEIT",
+      "stellenangebotsTitel": "SoftwareEntwickler (m/w/d)",
+      "arbeitszeitSchichtNachtWochenende": false,
+      "arbeitszeitTeilzeitAbend": false,
+      "arbeitszeitTeilzeitNachmittag": false,
+      "arbeitszeitTeilzeitVormittag": false,
+      "arbeitszeitTeilzeitFlexibel": false,
+      "arbeitszeitVollzeit": true,
+      "eintrittszeitraum": {
+        "von": "2026-11-27"
+      },
+      "verguetungsangabe": "KEINE_ANGABEN",
+      "vertragsdauer": "UNBEFRISTET",
+      "stellenlokationen": [
+        {
+          "adresse": {
+            "strasse": "Eduard-Maurer-Str.",
+            "hausnummer": "9",
+            "plz": "16761",
+            "ort": "Hennigsdorf",
+            "region": "BRANDENBURG",
+            "land": "DEUTSCHLAND"
+          },
+          "breite": 52.6511635,
+          "laenge": 13.2072624
+        }
+      ],
+      "veroeffentlichungszeitraum": {
+        "von": "2026-11-27"
+      },
+      "datumErsteVeroeffentlichung": "2025-08-08",
+      "aenderungsdatum": "2026-11-27T09:59:06.509",
+      "hauptberuf": "Datenbankentwickler/in",
+      "alternativBeruf1": "Softwareentwickler/in",
+      "firma": "ME-Meßsysteme GmbH",
+      "arbeitgeberKundennummerHash": "xSkx8ksxXZxTl1t7c6bqpxkxjGYxwVle0aybDXE8Pq4=",
+      "referenznummer": "10001-1001665252-S",
+      "entfernung": 21,
+      "alleBerufe": [
+        "Softwareentwickler/in",
+        "Datenbankentwickler/in"
+      ]
+    },
+    {
+      "stellenangebotsart": "ARBEIT",
+      "stellenangebotsTitel": "Senior-Softwareentwickler (m/w/d)",
+      "quereinstiegGeeignet": false,
+      "arbeitszeitVollzeit": true,
+      "eintrittszeitraum": {
+        "von": "2026-11-23"
+      },
+      "verguetungsangabe": "JAHRESGEHALT",
+      "artDerVerguetung": "FESTGEHALT",
+      "festgehalt": 60000.0,
+      "vertragsdauer": "KEINE_ANGABE",
+      "istGeringfuegigeBeschaeftigung": false,
+      "stellenlokationen": [
+        {
+          "adresse": {
+            "plz": "13507",
+            "ort": "Berlin",
+            "region": "BERLIN",
+            "land": "DEUTSCHLAND"
+          },
+          "breite": 52.575934293001,
+          "laenge": 13.276468541
+        }
+      ],
+      "chiffrenummer": "39797",
+      "veroeffentlichungszeitraum": {
+        "von": "2026-11-23"
+      },
+      "datumErsteVeroeffentlichung": "2026-11-23",
+      "aenderungsdatum": "2026-11-23T17:21:49.797",
+      "hauptberuf": "Softwareentwickler/in",
+      "firma": "Actief Personalmanagement GmbH Berlin",
+      "arbeitgeberKundennummerHash": "4-X1WX8mxAO5-RD8xof2-UkPSpeUXDA8Nkx6sL-QOh0=",
+      "referenznummer": "12384-985703803-S",
+      "entfernung": 12,
+      "alleBerufe": [
+        "Softwareentwickler/in"
+      ]
+    }
+  ],
+  "maxErgebnisse": 194,
+  "page": 1,
+  "size": 50,
+  "woOutput": {
+    "bereinigterOrt": "Berlin",
+    "suchmodus": "UMKREISSUCHE",
+    "koordinaten": [
+      {
+        "lat": 52.5112613,
+        "lon": 13.4255145
+      }
+    ]
+  }
+}

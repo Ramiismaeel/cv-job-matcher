@@ -65,7 +65,9 @@ export const envSchema = z.object({
   APP_TIMEZONE: z.string().min(1).default("Europe/Berlin"),
   RETENTION_DAYS: z.coerce.number().int().min(1).max(3650).default(30),
 
-  BA_API_VERSION: z.enum(["v4", "v6"]).default("v4"),
+  // BA Jobsuche API versions (as of 2026-12: search works on v6, details on v4).
+  BA_SEARCH_API_VERSION: z.enum(["v4", "v6"]).default("v6"),
+  BA_DETAILS_API_VERSION: z.enum(["v4", "v6"]).default("v4"),
   SOURCE_ARBEITNOW_ENABLED: z.stringbool().default(false),
   ADZUNA_APP_ID: optionalString,
   ADZUNA_APP_KEY: optionalString,

@@ -1,0 +1,222 @@
+{
+  "ergebnisliste": [
+    {
+      "stellenangebotsart": "ARBEIT",
+      "stellenangebotsTitel": "Full-Stack Web-Entwickler (m/w/d)",
+      "quereinstiegGeeignet": false,
+      "arbeitszeitSchichtNachtWochenende": false,
+      "arbeitszeitTeilzeitAbend": false,
+      "arbeitszeitTeilzeitNachmittag": false,
+      "arbeitszeitTeilzeitVormittag": false,
+      "arbeitszeitTeilzeitFlexibel": false,
+      "arbeitszeitVollzeit": true,
+      "eintrittszeitraum": {
+        "von": "2026-11-11"
+      },
+      "verguetungsangabe": "KEINE_ANGABEN",
+      "vertragsdauer": "KEINE_ANGABE",
+      "istGeringfuegigeBeschaeftigung": false,
+      "stellenlokationen": [
+        {
+          "adresse": {
+            "strasse": "Rohrweg",
+            "hausnummer": "33",
+            "plz": "37671",
+            "ort": "Höxter",
+            "region": "NORDRHEIN_WESTFALEN",
+            "land": "DEUTSCHLAND"
+          },
+          "breite": 51.780483,
+          "laenge": 9.3872115
+        }
+      ],
+      "veroeffentlichungszeitraum": {
+        "von": "2026-04-27"
+      },
+      "datumErsteVeroeffentlichung": "2026-04-27",
+      "aenderungsdatum": "2026-12-02T11:33:14.783",
+      "hauptberuf": "Fachinformatiker/in - Anwendungsentwicklung",
+      "firma": "Maprom GmbH",
+      "arbeitgeberKundennummerHash": "WvxfP1yEjzbMcyCN7IbCCsQCQKGfqApryCpGsqTrIEM=",
+      "referenznummer": "10000-1206302328-S",
+      "entfernung": 46,
+      "alleBerufe": [
+        "Fachinformatiker/in - Anwendungsentwicklung"
+      ]
+    },
+    {
+      "stellenangebotsart": "ARBEIT",
+      "stellenangebotsTitel": "Fullstack-Entwickler:in Schwerpunkt Webentwicklung (Homeoffice möglich)",
+      "arbeitszeitVollzeit": true,
+      "eintrittszeitraum": {
+        "von": "2026-11-30"
+      },
+      "verguetungsangabe": "KEINE_ANGABEN",
+      "vertragsdauer": "UNBEFRISTET",
+      "stellenlokationen": [
+        {
+          "adresse": {
+            "ort": "Kassel, Hessen",
+            "region": "HESSEN",
+            "land": "DEUTSCHLAND"
+          },
+          "breite": 51.3124127,
+          "laenge": 9.4720015
+        }
+      ],
+      "homeofficemoeglich": true,
+      "homeofficetyp": "NACH_VEREINBARUNG",
+      "veroeffentlichungszeitraum": {
+        "von": "2026-11-30"
+      },
+      "datumErsteVeroeffentlichung": "2025-11-28",
+      "aenderungsdatum": "2026-11-30T11:57:05.746",
+      "hauptberuf": "Softwareentwickler/in",
+      "firma": "zollsoft GmbH",
+      "arbeitgeberKundennummerHash": "tpU2b8_iEK2tTuHBLXmgBxKc9J19yGytntSB3y6O1Yo=",
+      "referenznummer": "10001-1002227258-S",
+      "entfernung": 40,
+      "alleBerufe": [
+        "Softwareentwickler/in"
+      ]
+    }
+  ],
+  "maxErgebnisse": 2,
+  "page": 1,
+  "size": 5,
+  "woOutput": {
+    "bereinigterOrt": "Göttingen",
+    "suchmodus": "UMKREISSUCHE",
+    "koordinaten": [
+      {
+        "lat": 51.5357282,
+        "lon": 9.9179853
+      }
+    ]
+  },
+  "facetten": {
+    "befristung": {
+      "counts": {
+        "2": 1,
+        "3": 1
+      },
+      "maxCount": 2
+    },
+    "externestellenboersen": {
+      "counts": {
+        "false": 2
+      },
+      "maxCount": 2
+    },
+    "pav": {
+      "counts": {
+        "false": 2
+      },
+      "maxCount": 2
+    },
+    "berufsfeld": {
+      "counts": {
+        "Softwareentwicklung und Programmierung": 2
+      },
+      "maxCount": 2
+    },
+    "arbeitsort": {
+      "counts": {
+        "Höxter": 1
+      },
+      "maxCount": 2
+    },
+    "veroeffentlichtseit": {
+      "counts": {
+        "alle": 2
+      },
+      "maxCount": 2
+    },
+    "schulbildung": {
+      "counts": {
+        "0": 2,
+        "1": 2,
+        "11": 2,
+        "12": 2,
+        "2": 2,
+        "3": 2,
+        "4": 2,
+        "5": 2,
+        "6": 2
+      },
+      "maxCount": 2
+    },
+    "arbeitsort_plz": {
+      "counts": {
+        "37671": 1
+      },
+      "maxCount": 2
+    },
+    "arbeitgeber": {
+      "counts": {
+        "Maprom GmbH": 1,
+        "zollsoft GmbH": 1
+      },
+      "maxCount": 2
+    },
+    "beruf": {
+      "counts": {
+        "Fachinformatiker/in - Anwendungsentwicklung": 1,
+        "Softwareentwickler/in": 1
+      },
+      "maxCount": 2
+    },
+    "homeoffice": {
+      "counts": {
+        "nv_true": 1
+      },
+      "maxCount": 2
+    },
+    "angebotsart": {
+      "counts": {
+        "1": 2
+      },
+      "maxCount": 2
+    },
+    "quereinstieg": {
+      "counts": {
+        "false": 2
+      },
+      "maxCount": 2
+    },
+    "branche": {
+      "counts": {
+        "11": 1,
+        "9": 1
+      },
+      "maxCount": 2
+    },
+    "arbeitszeit": {
+      "counts": {
+        "vz": 2
+      },
+      "maxCount": 2
+    },
+    "eintrittsdatum": {
+      "counts": {
+        "10_01_01-now": 2
+      },
+      "maxCount": 2
+    },
+    "zeitarbeit": {
+      "counts": {
+        "false": 2
+      },
+      "maxCount": 2
+    },
+    "topberufsfeld": {
+      "counts": {
+        "Softwareentwicklung und Programmierung": 2
+      },
+      "scores": {
+        "Softwareentwicklung und Programmierung": 1811109
+      },
+      "maxCount": 2
+    }
+  }
+}

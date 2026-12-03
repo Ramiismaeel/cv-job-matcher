@@ -1,0 +1,42 @@
+{
+  "stellenangebotsart": "ARBEIT",
+  "stellenangebotsTitel": "Senior-Softwareentwickler (m/w/d)",
+  "quereinstiegGeeignet": false,
+  "stellenangebotsBeschreibung": "#### Uber uns\n\nAls HOME OF THE PERFECT MATCH verfolgt ACTIEF die Mission, Menschen und Unternehmen zusammenzubringen, die wirklich zueinander passen. Fairness, Transparenz und Jobs mit echter Perspektive stehen dabei im Mittelpunkt unserer Arbeit. Als einer der größten Personaldienstleister Deutschlands, engagiert sich ACTIEF täglich an rund 80 Standorten bundesweit dafür, individuelle Potenziale zu erkennen und nachhaltige Verbindungen zu schaffen.\n\n#### Aufgaben\n\nUnser Kunde ist ein renommiertes, international agierendes Beratungs- und Ingenieurunternehmen, das die Brücke zwischen Technik, Umwelt und Gesellschaft schlägt. In interdisziplinären Teams entwickelst du am Standort Berlin maßgeschneiderte Softwarelösungen für die Mobilitätswende, den Klimaschutz und die Infrastruktur von morgen. Hier triffst du auf die Stabilität eines etablierten Experten-Netzwerks gepaart mit Projekten, die einen messbaren gesellschaftlichen Mehrwert bieten.\n\n- Begleitung von Softwareprojekten von der Entwurfsphase über die Implementierung bis zum Release im engen Austausch mit den Kunden\n- Entwickeln von Softwarekomponenten in interdisziplinären Teams\n- Bereitschaft, sich in bestehende, langjährige Projekte und deren Legacy-Code einzuarbeiten\n- Anwendung vielfältiger Technologien, z. B. Spring Boot, PostgreSQL/PostGIS, Web-Technologien, in klassischen und cloud-basierten Umgebungen\n- Testen von neuen Lösungswegen und Umsetzen von kreativen Ideen\n- perspektivisch Übernahme von Projektleitungsaufgaben\n- Unterstützung bei der Akquisition neuer Kunden und neuer Themenfelder\n\n#### Anforderung\n\n- abgeschlossenes Studium eines MINT-Fachs und mehrjährige relevante Berufserfahrung im Projektgeschäft\n- Sehr gute Kenntnisse in der Softwareentwicklung mit mindestens einer objektorientierten Sprache (Java, C# oder C++, Python)\n- Interesse an der Softwareentwicklung mehrschichtiger, verteilter Architekturen\n- Abstraktionsfähigkeit von komplexen Problemstellungen sowie ein mathematisch-naturwissenschaftliches Verständnis\n- Verständnis für Kundenbedürfnisse und Freude am Arbeiten mit Kunden\n- Bewusstsein für Qualität und IT-Sicherheit, Clean Code und Softwareergonomie\n- Sehr gute Deutschkenntnisse sind zwingend notwendig\n\n#### Benefits\n\n- Unbefristeter Arbeitsvertrag, 30 Tage Urlaub und leistungsgerechte Vergütung\n- Firmenticket für den ÖPNV, Fahrradgarage mit Duschräumen, Lunch-Gutscheine und weitere Zusatzleistungen\n- Organisierte und fundierte Einarbeitung sowie regelmäßige fachliche und persönliche Weiterbildung\n- Kooperativer und sachorientierter Führungsstil\n- Flache Hierarchien, offene Gesprächs- und Duzkultur\n- Regelmäßige Firmenveranstaltungen und Teamevents\n- Nachhaltigkeit und Sinnhaftigkeit als Leitmotiv unseres Kunden\n\n#### Bewerbungsverfahren\n\nEmail to: berlin@actief-personal.de",
+  "arbeitszeitVollzeit": true,
+  "eintrittszeitraum": {
+    "von": "2026-10-06"
+  },
+  "verguetungsangabe": "JAHRESGEHALT",
+  "artDerVerguetung": "FESTGEHALT",
+  "festgehalt": 60000.0,
+  "vertragsdauer": "KEINE_ANGABE",
+  "istGeringfuegigeBeschaeftigung": false,
+  "istBehinderungGefordert": false,
+  "stellenlokationen": [
+    {
+      "adresse": {
+        "ort": "Berlin",
+        "region": "BERLIN",
+        "land": "DEUTSCHLAND"
+      },
+      "breite": 52.492683263,
+      "laenge": 13.402575309
+    }
+  ],
+  "chiffrenummer": "39797",
+  "istPrivateArbeitsvermittlung": false,
+  "istArbeitnehmerUeberlassung": true,
+  "veroeffentlichungszeitraum": {
+    "von": "2026-10-06"
+  },
+  "datumErsteVeroeffentlichung": "2026-10-06",
+  "aenderungsdatum": "2026-10-06T17:58:27.553",
+  "istBetreut": false,
+  "hauptberuf": "Softwareentwickler/in",
+  "firma": "Actief Personalmanagement GmbH Berlin",
+  "arbeitgeberKundennummerHash": "4-X1WX8mxAO5-RD8xof2-UkPSpeUXDA8Nkx6sL-QOh0=",
+  "allianzpartnerUrl": "www.isu-personal.de",
+  "allianzpartnerName": "Actief Group GmbH",
+  "referenznummer": "12384-975234242-S"
+}

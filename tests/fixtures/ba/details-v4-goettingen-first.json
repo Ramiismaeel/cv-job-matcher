@@ -1,0 +1,46 @@
+{
+  "stellenangebotsart": "ARBEIT",
+  "stellenangebotsTitel": "Full-Stack Web-Entwickler (m/w/d)",
+  "quereinstiegGeeignet": false,
+  "stellenangebotsBeschreibung": "### Die MAPROM GmbH mit Sitz im westfälischen Höxter ist ein modernes, inhabergeführtes Multichannel-Unternehmen mit rund 160 Mitarbeitern. MAPROM produziert, importiert, bedruckt und handelt mit Textilien.\n\n**Wir suchen zur Unterstützung in Vollzeit**\n\n## Full-Stack Web-Entwickler (m/w/d)\n\n## \n\n### **Das sind deine Aufgaben:**\n\n- Du arbeitest teamorientiert im Rahmen bestehender und zukünftiger Projekte an der softwaretechnischen Umsetzung von Ideen und Vorgaben\n- Du bist verantwortlich für die Dokumentation und Pflege von Online- bzw. E-Commerce Anwendungen\n\n### **Das bringst du mit:**\n\n- Erfolgreich abgeschlossene Ausbildung zum Fachinformatiker oder eine vergleichbare Ausbildung,\ngern lassen wir uns aber auch von mehrjähriger Berufs- bzw. Programmiererfahrung überzeugen\n- Gute Kenntnisse in der Frontend-Entwicklung (HTML5, CSS3, JavaScript)\n- Prozedurale und objektorientierte Entwicklung mit PHP\n- Idealerweise bereits Erfahrungen mit PHP-Frameworks wie z. B. Laravel oder Symfony\n- Sicherer Umgang mit Datenbanken\n- Versiert im Umgang mit Webservices (REST/SOAP)\n- Erfahrung mit Datenaustauschformaten (XML, JSON, CSV)\n- Hoher Qualitätsanspruch, strukturiertes Prozessdenken\n- Eigenverantwortliche, weitsichtige sowie lösungsorientierte Arbeitsweise\n- Linux-Kenntnisse vorteilhaft\n- Microsoft-Office Erfahrung wünschenswert\n\n### **Deshalb solltest du in unser Team kommen – Dich erwartet:**\n\n- Leidenschaftliche, vielseitige und unterstützende Team-Mitglieder und eine ausgeglichene Work-Life-Balance in einem Unternehmen, in dem auch die Produkte Spaß machen, mitten im Herzen von Höxter\n- Ein sicherer Arbeitsplatz in einem inhabergeführten Unternehmen mit besten Zukunftsaussichten\n- Eine offene und transparente Unternehmenskultur mit flachen Hierarchien und kurzen Entscheidungswegen\n- Ein attraktives Gehalt und weitere Benefits wie u. a. betriebliche Altersvorsorge, Fahrtkostenzuschuss, Zuschuss vermögenswirksame Leistungen\n- 30 Tage Urlaub (bei einer 5-Tage Arbeitswoche)\n- Tee, Kaffee, Kakao etc. zur freien Verfügung\n- Tolle Möglichkeiten für die persönliche und berufliche Weiterentwicklung\n- Unsere Produkte erhältst du zum Vorzugspreis: Für dich und deine Familie!\n\n**Falls du nicht aus der Nähe bist, dann unterstützen wir dich gerne beim Umzug.**\n\n### **Wir freuen uns auf Deine aussagekräftige Bewerbung!**",
+  "arbeitszeitSchichtNachtWochenende": false,
+  "arbeitszeitTeilzeitAbend": false,
+  "arbeitszeitTeilzeitNachmittag": false,
+  "arbeitszeitTeilzeitVormittag": false,
+  "arbeitszeitTeilzeitFlexibel": false,
+  "arbeitszeitVollzeit": true,
+  "eintrittszeitraum": {
+    "von": "2026-11-11"
+  },
+  "verguetungsangabe": "KEINE_ANGABEN",
+  "vertragsdauer": "KEINE_ANGABE",
+  "istGeringfuegigeBeschaeftigung": false,
+  "stellenlokationen": [
+    {
+      "adresse": {
+        "strasse": "Rohrweg",
+        "hausnummer": "33",
+        "plz": "37671",
+        "ort": "Höxter",
+        "region": "NORDRHEIN_WESTFALEN",
+        "land": "DEUTSCHLAND"
+      },
+      "breite": 51.780483,
+      "laenge": 9.3872115
+    }
+  ],
+  "istPrivateArbeitsvermittlung": false,
+  "istArbeitnehmerUeberlassung": false,
+  "veroeffentlichungszeitraum": {
+    "von": "2026-04-27"
+  },
+  "datumErsteVeroeffentlichung": "2026-04-27",
+  "aenderungsdatum": "2026-12-02T11:33:14.783",
+  "istBetreut": true,
+  "hauptberuf": "Fachinformatiker/in - Anwendungsentwicklung",
+  "firma": "Maprom GmbH",
+  "arbeitgeberKundennummerHash": "WvxfP1yEjzbMcyCN7IbCCsQCQKGfqApryCpGsqTrIEM=",
+  "allianzpartnerUrl": "http://www.arbeitsagentur.de",
+  "allianzpartnerName": "arbeitsagentur.de",
+  "referenznummer": "10000-1206302328-S"
+}
