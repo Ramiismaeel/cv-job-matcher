@@ -26,6 +26,22 @@ pnpm db:deploy            # applies prisma/migrations to your Neon database (use
 pnpm dev                  # http://localhost:3000
 ```
 
+## Cloudflare R2: CORS (needed for the CV upload)
+
+Browsers upload CVs directly to R2 using a presigned URL, so the bucket needs a CORS rule
+(R2 → bucket → Settings → CORS policy). Add your production domain next to localhost:
+
+```json
+[
+  {
+    "AllowedOrigins": ["http://localhost:3000", "https://your-app.vercel.app"],
+    "AllowedMethods": ["PUT", "GET"],
+    "AllowedHeaders": ["content-type"],
+    "MaxAgeSeconds": 3600
+  }
+]
+```
+
 ## Operators (login)
 
 There is no signup. Operators are defined in `AUTH_USERS` (a JSON array of

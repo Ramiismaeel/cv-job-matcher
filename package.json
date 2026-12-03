@@ -19,7 +19,8 @@
     "db:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio",
     "hash-password": "tsx scripts/hash-password.ts",
-    "probe:r2": "tsx --conditions=react-server --env-file-if-exists=.env scripts/probe-r2.ts"
+    "probe:r2": "tsx --conditions=react-server --env-file-if-exists=.env scripts/probe-r2.ts",
+    "probe:anthropic": "tsx --conditions=react-server --env-file-if-exists=.env scripts/probe-anthropic.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",

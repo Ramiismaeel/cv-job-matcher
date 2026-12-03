@@ -1,0 +1,22 @@
+{
+  "_note": "Synthetic fixture shaped like an Anthropic Messages API response (SDK types). Replace with a real sample via `pnpm probe:anthropic`.",
+  "id": "msg_fixture_cv_extract",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-haiku-5-5",
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"fullName\": \"Lena Müller\", \"email\": \"lena.mueller@example.org\", \"phone\": \"+49 551 1234567\", \"address\": {\"street\": \"Weender Straße 12\", \"postalCode\": \"37073\", \"city\": \"Göttingen\"}, \"currentTitle\": \"Frontend-Entwicklerin\", \"desiredJobSuggestions\": [\"Frontend-Entwicklerin\", \"Webentwicklerin\", \"React-Entwicklerin\"], \"yearsOfExperience\": 4, \"skills\": [\"JavaScript\", \"TypeScript\", \"React\", \"Next.js\", \"CSS\", \"HTML\", \"Git\", \"Jest\"], \"softSkills\": [\"Teamfähigkeit\", \"Kommunikationsstärke\"], \"languages\": [{\"name\": \"Deutsch\", \"level\": \"NATIVE\"}, {\"name\": \"Englisch\", \"level\": \"C1\"}], \"education\": [{\"degree\": \"B.Sc. Angewandte Informatik\", \"institution\": \"Georg-August-Universität Göttingen\", \"year\": \"2020\"}], \"experience\": [{\"title\": \"Frontend-Entwicklerin\", \"company\": \"Beispiel Digital GmbH\", \"from\": \"2021-02\", \"to\": \"heute\", \"highlights\": [\"Entwicklung eines Kundenportals mit React und TypeScript\", \"Einführung von Komponententests mit Jest\"]}, {\"title\": \"Werkstudentin Webentwicklung\", \"company\": \"Agentur Nord\", \"from\": \"2018-10\", \"to\": \"2020-12\", \"highlights\": [\"Umsetzung responsiver Websites\"]}], \"certifications\": [], \"drivingLicense\": \"Klasse B\", \"earliestStartDate\": null, \"salaryExpectation\": null, \"summary\": \"Frontend-Entwicklerin mit vier Jahren Berufserfahrung in React und TypeScript. Schwerpunkt auf barrierearmen, getesteten Benutzeroberflächen.\"}"
+    }
+  ],
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "stop_details": null,
+  "usage": {
+    "input_tokens": 5210,
+    "output_tokens": 612,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0
+  }
+}
