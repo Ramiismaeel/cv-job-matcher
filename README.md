@@ -1,36 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CV → German Job Matcher & Anschreiben Generator
 
-## Getting Started
+A private web app for operators: upload a candidate's CV (PDF), get a prefilled and
+editable profile, find matching jobs in Germany (city + radius), score them against the CV
+with Claude, generate a German Anschreiben for each selected job, review it, and download
+a ZIP with an overview and one Anschreiben PDF per job.
 
-First, run the development server:
+Stack: Next.js 16 (App Router), React 19, TypeScript (strict), Tailwind CSS 4 + shadcn/ui,
+Prisma 7 + Neon Postgres, Cloudflare R2, Anthropic Claude API, `@react-pdf/renderer`,
+`fflate`, Zod, TanStack Query, Vitest. Hosted on Vercel.
+
+> Status: under construction. This README is extended at the end of every phase and
+> finished (including the full deployment guide) in phase 7.
+
+## Prerequisites
+
+- Node.js ≥ 22 (24 LTS recommended) and pnpm 10 (`corepack enable`)
+- A Neon Postgres project, a Cloudflare R2 bucket, an Anthropic API key
+
+## Local setup
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+cp .env.example .env      # fill in every value, see comments in the file
+pnpm db:deploy            # applies prisma/migrations to your Neon database (uses DIRECT_URL)
+pnpm dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Scripts
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Script                                     | What it does                                                       |
+| ------------------------------------------ | ------------------------------------------------------------------ |
+| `pnpm dev`                                 | Start the dev server                                               |
+| `pnpm build` / `pnpm start`                | Production build / serve                                           |
+| `pnpm check`                               | Typecheck + lint + tests (run before every commit)                 |
+| `pnpm typecheck`, `pnpm lint`, `pnpm test` | Individually                                                       |
+| `pnpm format`                              | Prettier                                                           |
+| `pnpm db:migrate`                          | Create/apply a migration in development                            |
+| `pnpm db:deploy`                           | Apply migrations in production                                     |
+| `pnpm db:studio`                           | Prisma Studio                                                      |
+| `pnpm probe:r2`                            | End-to-end check of the R2 credentials (presigned PUT/GET, delete) |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Documentation
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [`docs/DECISIONS.md`](docs/DECISIONS.md): defaults chosen and why
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): how the pieces fit together
