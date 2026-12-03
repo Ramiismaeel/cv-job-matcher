@@ -1,11 +1,23 @@
 import "server-only";
 import { PrismaNeon } from "@prisma/adapter-neon";
+import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client";
 import { env } from "@/env";
 
+/** Local Postgres (development, CI) is reached over TCP; everything else via Neon. */
+export function isLocalDatabase(url: string): boolean {
+  try {
+    return ["localhost", "127.0.0.1", "::1", "[::1]"].includes(new URL(url).hostname);
+  } catch {
+    return false;
+  }
+}
+
 function createClient(): PrismaClient {
-  // Node 22+ ships a global WebSocket, which the Neon serverless driver uses.
-  const adapter = new PrismaNeon({ connectionString: env.DATABASE_URL });
+  const adapter = isLocalDatabase(env.DATABASE_URL)
+    ? new PrismaPg({ connectionString: env.DATABASE_URL })
+    : // Node 22+ ships a global WebSocket, which the Neon serverless driver uses.
+      new PrismaNeon({ connectionString: env.DATABASE_URL });
   return new PrismaClient({ adapter });
 }
 

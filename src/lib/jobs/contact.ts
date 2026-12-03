@@ -42,13 +42,27 @@ export function extractContactPerson(text: string): string | undefined {
   return undefined;
 }
 
-/** Ensure a scheme on URLs like "www.firma.de/jobs". Returns undefined for non-http(s). */
+const BARE_EMAIL = /^(?:mailto:)?([A-Z0-9._%+-]+@[A-Z0-9-]+(?:\.[A-Z0-9-]+)*\.[A-Z]{2,})$/i;
+
+/** "bewerbung@firma.de" or "mailto:…" in a URL field → the address; else undefined. */
+export function emailFromUrlField(value: string | undefined | null): string | undefined {
+  const match = value?.trim().match(BARE_EMAIL);
+  return match?.[1]?.toLowerCase();
+}
+
+/**
+ * Ensure a scheme on URLs like "www.firma.de/jobs". Returns undefined for
+ * non-http(s), for email addresses and for URLs with credentials
+ * ("https://user@host" hides the real host from the operator).
+ */
 export function normalizeUrl(value: string | undefined | null): string | undefined {
   if (!value) return undefined;
   const trimmed = value.trim();
+  if (emailFromUrlField(trimmed)) return undefined;
   const withScheme = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
   try {
     const url = new URL(withScheme);
+    if (url.username || url.password) return undefined;
     return url.protocol === "http:" || url.protocol === "https:" ? url.toString() : undefined;
   } catch {
     return undefined;

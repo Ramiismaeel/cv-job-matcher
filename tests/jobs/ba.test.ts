@@ -57,6 +57,7 @@ describe("mapBaSearchResponse (real v6 responses)", () => {
       jobs: [],
       total: 0,
       origin: undefined,
+      hasMore: false,
     });
   });
 });
@@ -106,6 +107,22 @@ describe("mapBaJob (synthetic v4 shape)", () => {
       stellenlokationen: [{ adresse: { ort: "Kassel" }, breite: 999, laenge: 9 }],
     });
     expect(job).toMatchObject({ city: "Kassel", lat: undefined, lng: undefined });
+  });
+
+  it("treats an email address in the external URL field as the apply email", () => {
+    const job = mapBaJob({ refnr: "1", titel: "X", externeURL: "bewerbung@cassel.de" });
+    expect(job).toMatchObject({
+      applyType: "EMAIL",
+      applyUrl: undefined,
+      applyEmail: "bewerbung@cassel.de",
+    });
+    const details = mapBaDetails({
+      refnr: "1",
+      titel: "X",
+      externeURL: "bewerbung@cassel.de",
+      stellenangebotsBeschreibung: "Fragen an info@cassel.de",
+    });
+    expect(details).toMatchObject({ applyType: "EMAIL", applyEmail: "bewerbung@cassel.de" });
   });
 
   it("adds a scheme to external URLs", () => {
@@ -191,6 +208,7 @@ describe("createBaSource", () => {
       page: 2,
     });
     expect(page.jobs).toHaveLength(2);
+    expect(page.hasMore).toBe(false); // total 2 < page 2 × 50
     const url = new URL(calls[0]!.url);
     expect(url.origin + url.pathname).toBe("https://ba.test/pc/v6/jobs");
     expect(Object.fromEntries(url.searchParams)).toEqual({

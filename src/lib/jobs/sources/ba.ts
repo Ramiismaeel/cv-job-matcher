@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { fetchWithRetry, type RetryOptions } from "@/lib/http";
-import { extractContactPerson, extractEmail, normalizeUrl } from "../contact";
+import { emailFromUrlField, extractContactPerson, extractEmail, normalizeUrl } from "../contact";
 import { isValidPoint } from "../geo";
 import {
   JobSourceError,
@@ -133,7 +133,10 @@ export function mapBaJob(input: unknown): NormalizedJobSummary | null {
   const location = firstLocation(job);
   const distance = job.entfernung ?? job.arbeitsort?.entfernung;
   const hasPoint = isValidPoint(location.lat, location.lng);
-  const externalUrl = normalizeUrl(job.externeURL ?? job.externeUrl);
+  const externalField = job.externeURL ?? job.externeUrl;
+  const externalUrl = normalizeUrl(externalField);
+  // Some employers put an email address into the external URL field.
+  const externalEmail = emailFromUrlField(externalField);
 
   return {
     source: "BA",
@@ -148,8 +151,9 @@ export function mapBaJob(input: unknown): NormalizedJobSummary | null {
     distanceKm: distance !== undefined && Number.isFinite(distance) ? distance : undefined,
     publishedAt: parseDate(job.datumErsteVeroeffentlichung ?? job.aktuelleVeroeffentlichungsdatum),
     hasFullDetails: false,
-    applyType: externalUrl ? "EXTERNAL_URL" : undefined,
+    applyType: externalUrl ? "EXTERNAL_URL" : externalEmail ? "EMAIL" : undefined,
     applyUrl: externalUrl,
+    applyEmail: externalEmail,
     raw: input,
   };
 }
@@ -171,7 +175,7 @@ export function mapBaDetails(input: unknown, fallbackId?: string): NormalizedJob
   if (!summary) throw new JobSourceError("BA", "Unexpected job details shape");
   const job = rawJob.parse(input);
   const description = (job.stellenangebotsBeschreibung ?? job.stellenbeschreibung ?? "").trim();
-  const email = extractEmail(description);
+  const email = summary.applyEmail ?? extractEmail(description);
   const contactPerson = extractContactPerson(description);
 
   let applyType: NormalizedJobDetails["applyType"];
@@ -207,7 +211,9 @@ export function mapBaSearchResponse(input: unknown): JobSearchPage {
   const point = parsed.data.woOutput?.koordinaten?.[0];
   const origin: GeoPoint | undefined =
     point && isValidPoint(point.lat, point.lon) ? { lat: point.lat, lng: point.lon } : undefined;
-  return { jobs, total: parsed.data.maxErgebnisse, origin };
+  const total = parsed.data.maxErgebnisse;
+  // Paging is decided by the caller, which knows the page number (see search()).
+  return { jobs, total, origin, hasMore: false };
 }
 
 // ---- HTTP client ----
@@ -248,7 +254,13 @@ export function createBaSource(config: BaSourceConfig): JobSource {
         size: String(BA_PAGE_SIZE),
       });
       const body = await getJson(`${baseUrl}/pc/${config.searchVersion}/jobs?${params}`);
-      return mapBaSearchResponse(body);
+      const page = mapBaSearchResponse(body);
+      const hasMore =
+        page.jobs.length > 0 &&
+        (page.total === undefined
+          ? page.jobs.length >= BA_PAGE_SIZE
+          : query.page * BA_PAGE_SIZE < page.total);
+      return { ...page, hasMore };
     },
 
     async getDetails(sourceId: string): Promise<NormalizedJobDetails> {

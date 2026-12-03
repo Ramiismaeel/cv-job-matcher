@@ -26,6 +26,18 @@ pnpm db:deploy            # applies prisma/migrations to your Neon database (use
 pnpm dev                  # http://localhost:3000
 ```
 
+### Local Postgres instead of Neon (optional)
+
+A `DATABASE_URL` pointing to `localhost` uses a plain Postgres connection, which is handy for
+development and for trying the pipeline:
+
+```bash
+createdb cvjm   # any local Postgres 15+
+# .env: DATABASE_URL=postgresql://USER:PASSWORD@localhost:5432/cvjm (DIRECT_URL the same)
+pnpm db:deploy
+pnpm simulate:run   # full pipeline with real job data and a fake Claude (no API key, no cost)
+```
+
 ## Cloudflare R2: CORS (needed for the CV upload)
 
 Browsers upload CVs directly to R2 using a presigned URL, so the bucket needs a CORS rule
@@ -68,6 +80,7 @@ window has passed.
 | `pnpm db:studio`                           | Prisma Studio                                                                                          |
 | `pnpm probe:r2`                            | End-to-end check of the R2 credentials (presigned PUT/GET, delete)                                     |
 | `pnpm probe:anthropic`                     | Real CV extraction call with a synthetic CV; saves the response as a fixture                           |
+| `pnpm simulate:run`                        | Full search pipeline on the CLI (real job sources + DB; fake Claude unless `-- --real-claude`)         |
 | `pnpm smoke:ba`                            | Live Bundesagentur search + details (`-- --query "Koch" --city Kassel --radius 50`, `--save-fixtures`) |
 
 ## Documentation

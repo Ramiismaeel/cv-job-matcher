@@ -108,8 +108,17 @@ describe("ensureJobDetails", () => {
     expect(job.update).not.toHaveBeenCalled();
   });
 
+  it("keeps the search location of a row that has coordinates", async () => {
+    const located = { ...row("c", NOW, null), lat: 51.3, lng: 9.5, city: "Kassel" } as Job;
+    job.update.mockImplementation(async (args: { data: object }) => ({ ...located, ...args.data }));
+    await ensureJobDetails(located, source, NOW);
+    const data = job.update.mock.calls[0]![0].data as Record<string, unknown>;
+    expect(data).not.toHaveProperty("city");
+    expect(data).not.toHaveProperty("lat");
+  });
+
   it("fetches and stores missing details", async () => {
-    const missing = row("b", NOW, null);
+    const missing = { ...row("b", NOW, null), lat: null, lng: null } as Job;
     job.update.mockImplementation(async (args: { data: object }) => ({ ...missing, ...args.data }));
     const updated = await ensureJobDetails(missing, source, NOW);
     expect(job.update.mock.calls[0]![0].where).toEqual({ id: "job-b" });
@@ -119,6 +128,7 @@ describe("ensureJobDetails", () => {
       contactPerson: "Frau Schmidt",
       referenceNumber: "REF-1",
       detailsFetchedAt: NOW,
+      city: "Göttingen",
     });
   });
 });

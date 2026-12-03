@@ -21,7 +21,8 @@
     "hash-password": "tsx scripts/hash-password.ts",
     "probe:r2": "tsx --conditions=react-server --env-file-if-exists=.env scripts/probe-r2.ts",
     "probe:anthropic": "tsx --conditions=react-server --env-file-if-exists=.env scripts/probe-anthropic.ts",
-    "smoke:ba": "tsx --conditions=react-server --env-file-if-exists=.env scripts/smoke-ba.ts"
+    "smoke:ba": "tsx --conditions=react-server --env-file-if-exists=.env scripts/smoke-ba.ts",
+    "simulate:run": "tsx --conditions=react-server --env-file-if-exists=.env scripts/simulate-run.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
@@ -29,6 +30,7 @@
     "@aws-sdk/s3-request-presigner": "^3.1184.0",
     "@neondatabase/serverless": "^1.2.2",
     "@prisma/adapter-neon": "7.10.1",
+    "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "@react-pdf/renderer": "^4.9.2",
     "@tanstack/react-query": "^5.108.4",
@@ -39,6 +41,7 @@
     "jose": "^6.2.19",
     "lucide-react": "^1.87.0",
     "next": "16.5.0",
+    "pg": "^8.23.1",
     "radix-ui": "^1.8.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -51,6 +54,7 @@
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^22.20.7",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "dotenv": "^18.0.10",

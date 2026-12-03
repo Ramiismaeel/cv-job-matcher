@@ -58,6 +58,8 @@ export interface JobSearchPage {
   total?: number;
   /** Coordinates the source resolved for the search city. */
   origin?: GeoPoint;
+  /** Whether a further page exists for this query. */
+  hasMore: boolean;
 }
 
 export interface JobSource {

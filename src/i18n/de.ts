@@ -132,6 +132,82 @@ export const de = {
       FAILED: "Fehlgeschlagen",
       CANCELLED: "Abgebrochen",
     },
+    detail: {
+      queries: "Suchbegriffe: {queries}",
+      fetching: "Suche „{query}“ · {count} Stellen gefunden",
+      fetched: "{count} Stellen gefunden",
+      prefiltered: "{kept} von {total} Stellen für die Detailprüfung ausgewählt",
+      enriching: "Details geladen: {done} von {total}",
+      scoring: "Bewertet: {done} von {total}",
+      selected: "{count} Stellen ausgewählt",
+    },
+    errors: {
+      costLimit:
+        "Das Kostenlimit von {limit} USD pro Suchlauf wurde erreicht. Der Suchlauf wurde gestoppt.",
+      retrying: "Vorübergehender Fehler – neuer Versuch ({attempt}/{max}) …",
+      failed:
+        "Der Suchlauf ist wiederholt fehlgeschlagen. Bitte prüfen Sie die Verbindung und starten Sie ihn neu.",
+      sourcesDown: "Die Jobbörse ist derzeit nicht erreichbar. Bitte später erneut versuchen.",
+      noSources: "Es ist keine Jobbörse aktiviert.",
+      notFound: "Suchlauf nicht gefunden.",
+      notInReview: "Die Auswahl kann nur in der Prüfung geändert werden.",
+      connection: "Verbindung unterbrochen – neuer Versuch …",
+      claudeAuth:
+        "Der Claude-API-Schlüssel ist ungültig oder hat keine Berechtigung. Bitte ANTHROPIC_API_KEY prüfen.",
+      claudeModel:
+        "Das konfigurierte Claude-Modell ist nicht verfügbar. Bitte CLAUDE_MODEL_* prüfen.",
+      claudeCredit: "Das Guthaben des Claude-Kontos ist aufgebraucht.",
+      claudeRequest: "Claude hat die Anfrage abgelehnt. Bitte den Suchlauf neu starten.",
+    },
+    scoreFailed: "Bewertung nicht möglich.",
+    progress: "Fortschritt",
+    cost: "Kosten",
+    pausedHint:
+      "Der Suchlauf läuft, solange diese Seite geöffnet ist. Beim erneuten Öffnen wird er fortgesetzt.",
+    cancel: "Abbrechen",
+    cancelConfirm: "Suchlauf wirklich abbrechen?",
+    cancelled: "Der Suchlauf wurde abgebrochen.",
+    newSearch: "Neue Suche mit diesem Kandidaten",
+    params: "{job} · {city} · Umkreis {radius} · Mindest-Match {threshold} %",
+    results: {
+      title: "Ausgewählte Stellen",
+      summary: "{count} von {wanted} Stellen ausgewählt · Kosten {cost}",
+      shortfall:
+        "Nur {count} von {wanted} Stellen erreichen den Mindest-Match von {threshold} %. Weitere Stellen können unten von Hand hinzugefügt werden.",
+      empty:
+        "Keine Stelle erreicht den Mindest-Match. Senken Sie den Mindest-Match oder vergrößern Sie den Umkreis.",
+      noJobs:
+        "Für diese Suche wurden keine Stellen gefunden. Versuchen Sie eine andere Stellenbezeichnung oder einen größeren Umkreis.",
+      additional: "Weitere Treffer",
+      additionalHint: "Stellen knapp unter dem Mindest-Match oder über der gewünschten Anzahl.",
+      columns: {
+        position: "#",
+        title: "Titel",
+        company: "Firma",
+        city: "Ort",
+        distance: "Entfernung",
+        score: "Match",
+        apply: "Bewerbungsweg",
+        actions: "Aktionen",
+      },
+      applyType: { EXTERNAL_URL: "Link", EMAIL: "E-Mail", PORTAL: "Portal" },
+      reasons: "Begründung",
+      strengths: "Erfüllte Anforderungen",
+      missing: "Fehlende Kenntnisse",
+      blockers: "Ausschlusskriterien",
+      germanLevel: "Deutsch gefordert",
+      subScores: {
+        skills: "Kenntnisse",
+        experience: "Erfahrung",
+        language: "Sprache",
+        education: "Ausbildung",
+      },
+      add: "Hinzufügen",
+      remove: "Entfernen",
+      details: "Details",
+      openAd: "Anzeige öffnen",
+      via: "via {source}",
+    },
   },
 } as const;
 

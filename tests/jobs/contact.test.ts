@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { extractContactPerson, extractEmail, normalizeUrl } from "@/lib/jobs/contact";
+import {
+  emailFromUrlField,
+  extractContactPerson,
+  extractEmail,
+  normalizeUrl,
+} from "@/lib/jobs/contact";
 
 describe("extractEmail", () => {
   it("finds the first application address, lowercased, without trailing dots", () => {
@@ -42,9 +47,23 @@ describe("normalizeUrl", () => {
     expect(normalizeUrl("www.firma.de/jobs")).toBe("https://www.firma.de/jobs");
     expect(normalizeUrl("http://firma.de")).toBe("http://firma.de/");
   });
+  it("rejects email addresses and URLs with credentials", () => {
+    expect(normalizeUrl("bewerbung@cassel.de")).toBeUndefined();
+    expect(normalizeUrl("mailto:jobs@firma.de")).toBeUndefined();
+    expect(normalizeUrl("https://bank.de@evil.example/login")).toBeUndefined();
+  });
   it("rejects empty and invalid values", () => {
     expect(normalizeUrl("")).toBeUndefined();
     expect(normalizeUrl(null)).toBeUndefined();
     expect(normalizeUrl("https://")).toBeUndefined();
+  });
+});
+
+describe("emailFromUrlField", () => {
+  it("recognizes bare and mailto addresses only", () => {
+    expect(emailFromUrlField(" Bewerbung@Cassel.de ")).toBe("bewerbung@cassel.de");
+    expect(emailFromUrlField("mailto:jobs@firma.de")).toBe("jobs@firma.de");
+    expect(emailFromUrlField("https://firma.de/jobs")).toBeUndefined();
+    expect(emailFromUrlField(undefined)).toBeUndefined();
   });
 });

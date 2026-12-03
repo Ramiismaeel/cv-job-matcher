@@ -33,9 +33,13 @@ function summaryData(job: NormalizedJobSummary, now: Date) {
           detailsFetchedAt: now,
         }
       : {
-          // Summary only: keep a known external URL, details come later.
-          ...(job.applyUrl
-            ? { applyType: job.applyType ?? "EXTERNAL_URL", applyUrl: job.applyUrl }
+          // Summary only: keep a known apply route (URL or email), details come later.
+          ...(job.applyType
+            ? {
+                applyType: job.applyType,
+                applyUrl: job.applyUrl ?? null,
+                applyEmail: job.applyEmail ?? null,
+              }
             : {}),
           detailsFetchedAt: null,
         }),
@@ -88,15 +92,24 @@ export async function upsertJobSummaries(
     .filter((row): row is Job => row !== undefined);
 }
 
-function detailsData(details: NormalizedJobDetails, now: Date) {
+/**
+ * Job ads with several locations list them in a different order in search and
+ * details responses. The search lists the location relevant to the query first,
+ * so a row that already has coordinates keeps its location.
+ */
+function detailsData(details: NormalizedJobDetails, now: Date, keepLocation: boolean) {
   return {
     title: details.title,
     company: details.company,
-    street: details.street ?? null,
-    postalCode: details.postalCode ?? null,
-    city: details.city,
-    lat: details.lat ?? null,
-    lng: details.lng ?? null,
+    ...(keepLocation
+      ? {}
+      : {
+          street: details.street ?? null,
+          postalCode: details.postalCode ?? null,
+          city: details.city,
+          lat: details.lat ?? null,
+          lng: details.lng ?? null,
+        }),
     description: details.description,
     applyType: details.applyType,
     applyUrl: details.applyUrl ?? null,
@@ -117,5 +130,6 @@ export async function ensureJobDetails(
 ): Promise<Job> {
   if (isFresh(job.detailsFetchedAt, now)) return job;
   const details = await source.getDetails(job.sourceId);
-  return db.job.update({ where: { id: job.id }, data: detailsData(details, now) });
+  const keepLocation = job.lat !== null && job.lng !== null;
+  return db.job.update({ where: { id: job.id }, data: detailsData(details, now, keepLocation) });
 }
