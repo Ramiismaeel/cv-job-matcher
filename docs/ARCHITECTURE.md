@@ -38,6 +38,14 @@ QUEUED → EXPANDING → FETCHING → PREFILTERING → ENRICHING → SCORING →
 | ENRICHING    | details for the shortlist (24 h cache)                                    | `Job` description, apply route, contact, reference                |
 | SCORING      | Claude (fast), 4 jobs per call, 3 calls per round; score computed in code | `Match.score`, `subScores`, `reasons`, …                          |
 | SELECTING    | best ≥ threshold up to wanted                                             | `Match.selected`, `position`                                      |
+| WRITING      | Claude (writer): paragraphs per selected job; frame set in code           | `Letter.content`                                                  |
+
+## Letters
+
+`src/lib/letters/`: `content.ts` (stored shape, salutation/subject rules, plain text for a
+future email body), `generate.ts` (prompt, content checks, `generateLetter`), `service.ts`
+(write/regenerate for a match, operator edit). The review endpoints are
+`PUT|POST /api/runs/[id]/matches/[matchId]/letter`.
 
 ## Job sources
 
