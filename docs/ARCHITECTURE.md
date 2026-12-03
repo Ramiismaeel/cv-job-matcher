@@ -39,6 +39,7 @@ QUEUED → EXPANDING → FETCHING → PREFILTERING → ENRICHING → SCORING →
 | SCORING      | Claude (fast), 4 jobs per call, 3 calls per round; score computed in code | `Match.score`, `subScores`, `reasons`, …                          |
 | SELECTING    | best ≥ threshold up to wanted                                             | `Match.selected`, `position`                                      |
 | WRITING      | Claude (writer): paragraphs per selected job; frame set in code           | `Letter.content`                                                  |
+| PACKAGING    | after "ZIP erstellen": PDFs + CSV → ZIP → R2; on failure back to REVIEW   | `SearchRun.zipFileKey`                                            |
 
 ## Letters
 
@@ -46,6 +47,15 @@ QUEUED → EXPANDING → FETCHING → PREFILTERING → ENRICHING → SCORING →
 future email body), `generate.ts` (prompt, content checks, `generateLetter`), `service.ts`
 (write/regenerate for a match, operator edit). The review endpoints are
 `PUT|POST /api/runs/[id]/matches/[matchId]/letter`.
+
+## Package (spec §10)
+
+`src/lib/package/`: `service.ts` loads the selected matches with letters (`loadPackageInput`)
+and handles REVIEW → PACKAGING and DONE → REVIEW; `build.ts` renders `00_Uebersicht.pdf`
+(`overview-pdf.tsx`), `Uebersicht.csv` (`csv.ts`) and `Anschreiben/NN_Firma_Stelle.pdf`
+(`letter-pdf.tsx`) and zips them with `fflate`; `names.ts` builds file names and the German
+place/date line. The step `steps/packaging.ts` uploads the ZIP to `runs/{runId}/` and
+records its key; `GET /api/runs/[id]/download` redirects to a presigned GET (1 h).
 
 ## Job sources
 

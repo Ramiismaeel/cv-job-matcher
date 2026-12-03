@@ -68,20 +68,20 @@ window has passed.
 
 ## Scripts
 
-| Script                                     | What it does                                                                                           |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| `pnpm dev`                                 | Start the dev server                                                                                   |
-| `pnpm build` / `pnpm start`                | Production build / serve                                                                               |
-| `pnpm check`                               | Typecheck + lint + tests (run before every commit)                                                     |
-| `pnpm typecheck`, `pnpm lint`, `pnpm test` | Individually                                                                                           |
-| `pnpm format`                              | Prettier                                                                                               |
-| `pnpm db:migrate`                          | Create/apply a migration in development                                                                |
-| `pnpm db:deploy`                           | Apply migrations in production                                                                         |
-| `pnpm db:studio`                           | Prisma Studio                                                                                          |
-| `pnpm probe:r2`                            | End-to-end check of the R2 credentials (presigned PUT/GET, delete)                                     |
-| `pnpm probe:anthropic`                     | Real CV extraction call with a synthetic CV; saves the response as a fixture                           |
-| `pnpm simulate:run`                        | Full search pipeline on the CLI (real job sources + DB; fake Claude unless `-- --real-claude`)         |
-| `pnpm smoke:ba`                            | Live Bundesagentur search + details (`-- --query "Koch" --city Kassel --radius 50`, `--save-fixtures`) |
+| Script                                     | What it does                                                                                                                                            |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`                                 | Start the dev server                                                                                                                                    |
+| `pnpm build` / `pnpm start`                | Production build / serve                                                                                                                                |
+| `pnpm check`                               | Typecheck + lint + tests (run before every commit)                                                                                                      |
+| `pnpm typecheck`, `pnpm lint`, `pnpm test` | Individually                                                                                                                                            |
+| `pnpm format`                              | Prettier                                                                                                                                                |
+| `pnpm db:migrate`                          | Create/apply a migration in development                                                                                                                 |
+| `pnpm db:deploy`                           | Apply migrations in production                                                                                                                          |
+| `pnpm db:studio`                           | Prisma Studio                                                                                                                                           |
+| `pnpm probe:r2`                            | End-to-end check of the R2 credentials (presigned PUT/GET, delete)                                                                                      |
+| `pnpm probe:anthropic`                     | Real CV extraction call with a synthetic CV; saves the response as a fixture                                                                            |
+| `pnpm simulate:run`                        | Full search pipeline on the CLI (real job sources + DB; fake Claude unless `-- --real-claude`; `-- --package` also builds the ZIP into the temp folder) |
+| `pnpm smoke:ba`                            | Live Bundesagentur search + details (`-- --query "Koch" --city Kassel --radius 50`, `--save-fixtures`)                                                  |
 
 ## Documentation
 

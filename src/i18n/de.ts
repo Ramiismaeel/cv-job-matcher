@@ -210,6 +210,26 @@ export const de = {
       via: "via {source}",
     },
   },
+  package: {
+    create: "ZIP erstellen",
+    creating: "ZIP wird erstellt …",
+    download: "Herunterladen",
+    reopen: "Erneut bearbeiten",
+    reopenHint: "Nach Änderungen bitte das ZIP neu erstellen.",
+    ready: "Das Bewerbungspaket ist fertig.",
+    done: "ZIP erstellt",
+    missingHint: "Für {count} ausgewählte Stellen fehlt noch ein Anschreiben.",
+    pdfPreview: "PDF ansehen",
+    errors: {
+      missingLetters: "Für mindestens eine ausgewählte Stelle fehlt das Anschreiben.",
+      nothingSelected: "Es ist keine Stelle ausgewählt.",
+      notDone: "Das Paket ist noch nicht fertig.",
+      noFile: "Die ZIP-Datei ist nicht mehr vorhanden. Bitte neu erstellen.",
+      failedTitle: "ZIP konnte nicht erstellt werden",
+      failed:
+        "Beim Erstellen oder Hochladen des Pakets ist ein Fehler aufgetreten. Ihre Anschreiben sind erhalten – bitte später erneut versuchen.",
+    },
+  },
   letters: {
     title: "Anschreiben",
     edit: "Bearbeiten",

@@ -40,6 +40,10 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   poweredByHeader: false,
   typedRoutes: true,
+  // The PDF font is read from disk at runtime; make sure it ships with the functions.
+  outputFileTracingIncludes: {
+    "/api/runs/**": ["./assets/fonts/**/*"],
+  },
   turbopack: {
     rules: {
       "*.css": {

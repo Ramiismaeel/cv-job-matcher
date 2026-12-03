@@ -115,6 +115,32 @@ describe("tick engine", () => {
     expect(store.lockedUntil).toBeNull();
   });
 
+  it("falls back instead of failing for steps with a fallback (PACKAGING → REVIEW)", async () => {
+    const store = new MemoryStore({ id: "r1", status: "PACKAGING", state: {}, costUsd: 0 });
+    const engine = createEngine({
+      store,
+      steps: {
+        PACKAGING: async () => {
+          throw new Error("upload failed");
+        },
+      },
+      budgetMs: 40_000,
+      lockMs: 75_000,
+      maxCostUsd: 1,
+      maxConsecutiveErrors: 2,
+      classifyFatal: (e) => (e instanceof Error && e.message === "fatal" ? "fatal" : undefined),
+      fallbackOnFailure: { PACKAGING: { status: "REVIEW", message: "zip failed" } },
+      messages,
+    });
+    await engine.tick("r1");
+    expect(store.run).toMatchObject({ status: "PACKAGING", stepDetail: "retry 1/2" });
+    const outcome = await engine.tick("r1");
+    expect(outcome).toMatchObject({ status: "REVIEW" });
+    expect(store.run).toMatchObject({ status: "REVIEW", stepDetail: "zip failed" });
+    expect(store.run.state.consecutiveErrors).toBe(0);
+    expect(store.saves.at(-1)).not.toHaveProperty("finishedAt");
+  });
+
   it("waits for the retry delay before the next attempt", async () => {
     const clock = { t: 0 };
     let calls = 0;

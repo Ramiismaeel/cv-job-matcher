@@ -187,7 +187,20 @@ export function RunMonitor({
       {reviewReached ? (
         <>
           <Badge variant="secondary">{t.run.status[run.status]}</Badge>
-          <RunResults runId={runId} editable={run.status === "REVIEW"} />
+          {run.status === "DONE" ? (
+            <Alert>
+              <AlertTitle>{t.package.ready}</AlertTitle>
+              <AlertDescription>{t.package.reopenHint}</AlertDescription>
+            </Alert>
+          ) : null}
+          {run.status === "REVIEW" && run.stepDetail ? (
+            // Set by the engine when packaging failed and the run went back to review.
+            <Alert variant="destructive">
+              <AlertTitle>{t.package.errors.failedTitle}</AlertTitle>
+              <AlertDescription>{run.stepDetail}</AlertDescription>
+            </Alert>
+          ) : null}
+          <RunResults runId={runId} status={run.status} />
         </>
       ) : null}
     </div>

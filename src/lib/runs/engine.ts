@@ -91,6 +91,12 @@ export interface EngineConfig {
   retryDelaysMs?: readonly number[];
   /** Errors that retrying cannot fix (bad API key, …) → German message; else undefined. */
   classifyFatal?: (error: unknown) => string | undefined;
+  /**
+   * Steps whose failure should not end the run: on a fatal error or exhausted retries the run
+   * moves to `status` and shows `message` (e.g. PACKAGING → REVIEW, so the reviewed letters stay
+   * usable when the upload fails).
+   */
+  fallbackOnFailure?: Partial<Record<RunStatus, { status: RunStatus; message: string }>>;
   messages: EngineMessages;
   now?: () => number;
   onError?: (runId: string, status: RunStatus, error: unknown) => void;
@@ -158,6 +164,22 @@ export function createEngine(config: EngineConfig): JobRunner {
             config.onError?.(runId, status, error);
             const fatalMessage =
               error instanceof FatalRunError ? error.userMessage : config.classifyFatal?.(error);
+            const attempt = (state.consecutiveErrors ?? 0) + 1;
+            const fallback = config.fallbackOnFailure?.[status];
+            if (
+              fallback &&
+              (fatalMessage !== undefined || attempt >= config.maxConsecutiveErrors)
+            ) {
+              state.consecutiveErrors = 0;
+              delete state.retryAt;
+              await config.store.save(runId, status, {
+                status: fallback.status,
+                progress: progressFor(fallback.status, 0),
+                stepDetail: fallback.message,
+                state,
+              });
+              return { kind: "ok", status: fallback.status, worked: true };
+            }
             if (fatalMessage !== undefined) {
               await config.store.save(runId, status, {
                 status: "FAILED",
@@ -168,7 +190,6 @@ export function createEngine(config: EngineConfig): JobRunner {
               });
               return { kind: "ok", status: "FAILED", worked: true };
             }
-            const attempt = (state.consecutiveErrors ?? 0) + 1;
             state.consecutiveErrors = attempt;
             if (attempt >= config.maxConsecutiveErrors) {
               await config.store.save(runId, status, {

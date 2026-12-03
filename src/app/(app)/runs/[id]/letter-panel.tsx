@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { Loader2, Pencil, RefreshCw } from "lucide-react";
+import { FileText, Loader2, Pencil, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -177,36 +177,46 @@ export function LetterPanel({
     <div className="space-y-3">
       {heading}
       <LetterPreview letter={letter} />
-      {editable ? (
-        <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
+        <Button variant="outline" size="sm" asChild>
+          <a
+            href={`/api/runs/${runId}/matches/${match.id}/letter/pdf`}
+            target="_blank"
+            rel="noopener"
+          >
+            <FileText aria-hidden />
+            {t.package.pdfPreview}
+          </a>
+        </Button>
+        {editable ? (
           <Button variant="outline" size="sm" onClick={() => startEditing(letter)}>
             <Pencil aria-hidden />
             {l.edit}
           </Button>
-          {match.letter?.editedByUser ? (
-            <AlertDialog>
-              <AlertDialogTrigger asChild>{regenerateButton}</AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>{l.regenerate}</AlertDialogTitle>
-                  <AlertDialogDescription>{l.regenerateConfirm}</AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>{l.cancel}</AlertDialogCancel>
-                  <AlertDialogAction onClick={() => onGenerate(match.id)}>
-                    {l.regenerate}
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-          ) : (
-            <Button variant="outline" size="sm" onClick={() => onGenerate(match.id)}>
-              <RefreshCw aria-hidden />
-              {l.regenerate}
-            </Button>
-          )}
-        </div>
-      ) : null}
+        ) : null}
+        {!editable ? null : match.letter?.editedByUser ? (
+          <AlertDialog>
+            <AlertDialogTrigger asChild>{regenerateButton}</AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>{l.regenerate}</AlertDialogTitle>
+                <AlertDialogDescription>{l.regenerateConfirm}</AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>{l.cancel}</AlertDialogCancel>
+                <AlertDialogAction onClick={() => onGenerate(match.id)}>
+                  {l.regenerate}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        ) : (
+          <Button variant="outline" size="sm" onClick={() => onGenerate(match.id)}>
+            <RefreshCw aria-hidden />
+            {l.regenerate}
+          </Button>
+        )}
+      </div>
     </div>
   );
 }

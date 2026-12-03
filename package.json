@@ -19,10 +19,10 @@
     "db:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio",
     "hash-password": "tsx scripts/hash-password.ts",
-    "probe:r2": "tsx --conditions=react-server --env-file-if-exists=.env scripts/probe-r2.ts",
-    "probe:anthropic": "tsx --conditions=react-server --env-file-if-exists=.env scripts/probe-anthropic.ts",
-    "smoke:ba": "tsx --conditions=react-server --env-file-if-exists=.env scripts/smoke-ba.ts",
-    "simulate:run": "tsx --conditions=react-server --env-file-if-exists=.env scripts/simulate-run.ts"
+    "probe:r2": "tsx --require ./scripts/server-only-shim.cjs --env-file-if-exists=.env scripts/probe-r2.ts",
+    "probe:anthropic": "tsx --require ./scripts/server-only-shim.cjs --env-file-if-exists=.env scripts/probe-anthropic.ts",
+    "smoke:ba": "tsx --require ./scripts/server-only-shim.cjs --env-file-if-exists=.env scripts/smoke-ba.ts",
+    "simulate:run": "tsx --require ./scripts/server-only-shim.cjs --env-file-if-exists=.env scripts/simulate-run.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",

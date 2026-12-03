@@ -4,6 +4,7 @@ import type { StepDeps } from "./context";
 import { enrichingStep } from "./enriching";
 import { expandingStep } from "./expanding";
 import { fetchingStep } from "./fetching";
+import { packagingStep } from "./packaging";
 import { prefilteringStep } from "./prefiltering";
 import { scoringStep } from "./scoring";
 import { selectingStep } from "./selecting";
@@ -19,5 +20,6 @@ export function createSteps(deps: StepDeps): StepHandlers {
     SCORING: scoringStep(deps),
     SELECTING: selectingStep(),
     WRITING: writingStep(deps),
+    PACKAGING: packagingStep(deps),
   };
 }

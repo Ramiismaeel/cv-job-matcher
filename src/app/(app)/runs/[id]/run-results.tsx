@@ -2,11 +2,29 @@
 
 import { Fragment, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, ChevronRight, ExternalLink, Mail, Minus, Plus } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronRight,
+  Download,
+  ExternalLink,
+  Loader2,
+  Mail,
+  Minus,
+  Package,
+  Pencil,
+  Plus,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -19,7 +37,8 @@ import {
 import { ScoreBadge } from "@/components/score-badge";
 import { fetchJson } from "@/lib/client/fetch-json";
 import { formatKm, formatUsd } from "@/lib/format";
-import type { MatchRow, RunResults as Results } from "@/lib/runs/queries";
+import type { RunStatus } from "@/generated/prisma/enums";
+import type { MatchRow, RunResults as Results, RunStatusSnapshot } from "@/lib/runs/queries";
 import { format, t } from "@/i18n";
 import { LetterPanel } from "./letter-panel";
 
@@ -213,7 +232,77 @@ function MatchTable({
   );
 }
 
-export function RunResults({ runId, editable }: { runId: string; editable: boolean }) {
+function PackageActions({
+  runId,
+  status,
+  missingLetters,
+  selectedCount,
+}: {
+  runId: string;
+  status: RunStatus;
+  missingLetters: number;
+  selectedCount: number;
+}) {
+  const queryClient = useQueryClient();
+  const change = useMutation({
+    mutationFn: (action: "package" | "reopen") =>
+      fetchJson<RunStatusSnapshot>(`/api/runs/${runId}/${action}`, { method: "POST" }),
+    // The run monitor picks up the new status and drives the packaging ticks.
+    onSuccess: (snapshot) => queryClient.setQueryData(["run", runId], snapshot),
+    onError: (error) => toast.error(error instanceof Error ? error.message : t.common.error),
+  });
+
+  if (status === "DONE") {
+    return (
+      <div className="flex flex-wrap items-center gap-2">
+        <Button asChild>
+          <a href={`/api/runs/${runId}/download`}>
+            <Download aria-hidden />
+            {t.package.download}
+          </a>
+        </Button>
+        <Button
+          variant="outline"
+          disabled={change.isPending}
+          onClick={() => change.mutate("reopen")}
+        >
+          <Pencil aria-hidden />
+          {t.package.reopen}
+        </Button>
+      </div>
+    );
+  }
+  if (status === "PACKAGING") {
+    return (
+      <Button disabled>
+        <Loader2 className="animate-spin" aria-hidden />
+        {t.package.creating}
+      </Button>
+    );
+  }
+  if (status !== "REVIEW") return null;
+  const blocked = missingLetters > 0 || selectedCount === 0;
+  return (
+    <div className="flex flex-col items-end gap-1">
+      <Button disabled={blocked || change.isPending} onClick={() => change.mutate("package")}>
+        {change.isPending ? (
+          <Loader2 className="animate-spin" aria-hidden />
+        ) : (
+          <Package aria-hidden />
+        )}
+        {t.package.create}
+      </Button>
+      {missingLetters > 0 ? (
+        <span className="text-xs text-amber-700">
+          {format(t.package.missingHint, { count: missingLetters })}
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+export function RunResults({ runId, status }: { runId: string; status: RunStatus }) {
+  const editable = status === "REVIEW";
   const queryClient = useQueryClient();
   const queryKey = ["run-results", runId] as const;
   const { data, isPending, isError } = useQuery({
@@ -277,6 +366,7 @@ export function RunResults({ runId, editable }: { runId: string; editable: boole
   }
 
   const busy = toggleSelected.isPending;
+  const missingLetters = data.selected.filter((m) => !m.letter?.content).length;
   return (
     <div className="space-y-6">
       <Card className="gap-4">
@@ -289,6 +379,14 @@ export function RunResults({ runId, editable }: { runId: string; editable: boole
               cost: formatUsd(data.costUsd),
             })}
           </CardDescription>
+          <CardAction>
+            <PackageActions
+              runId={runId}
+              status={status}
+              missingLetters={missingLetters}
+              selectedCount={data.selected.length}
+            />
+          </CardAction>
         </CardHeader>
         <CardContent className="space-y-4">
           {data.totalJobs === 0 ? (

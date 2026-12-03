@@ -9,6 +9,9 @@
  *
  * Creates a synthetic candidate ("Test Kandidat") and deletes it again unless --keep.
  */
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { parseArgs } from "node:util";
 import type Anthropic from "@anthropic-ai/sdk";
 import { PIPELINE } from "@config/pipeline";
@@ -17,6 +20,7 @@ import { emptyProfile, type CandidateProfile } from "@/lib/cv/profile-schema";
 import { db } from "@/lib/db";
 import { enabledSources } from "@/lib/jobs/sources";
 import { anthropicForRunner, type MessagesClient } from "@/lib/llm/client";
+import { requestPackaging } from "@/lib/package/service";
 import { createEngine } from "@/lib/runs/engine";
 import { isActive } from "@/lib/runs/progress";
 import { getRunResults } from "@/lib/runs/queries";
@@ -32,8 +36,22 @@ const { values } = parseArgs({
     threshold: { type: "string", default: "70" },
     "real-claude": { type: "boolean", default: false },
     keep: { type: "boolean", default: false },
+    package: { type: "boolean", default: false },
   },
 });
+
+/** Generated files go to a local folder instead of R2. */
+const OUTPUT_DIR = path.join(tmpdir(), "cvjm-simulate");
+const localStorage = {
+  async put(key: string, body: Uint8Array) {
+    const file = path.join(OUTPUT_DIR, key);
+    mkdirSync(path.dirname(file), { recursive: true });
+    writeFileSync(file, body);
+  },
+  async remove(keys: string[]) {
+    for (const key of keys) rmSync(path.join(OUTPUT_DIR, key), { force: true });
+  },
+};
 
 const profile: CandidateProfile = {
   ...emptyProfile(),
@@ -149,6 +167,8 @@ async function main(): Promise<void> {
       fastModel: env.CLAUDE_MODEL_FAST,
       writerModel: env.CLAUDE_MODEL_WRITER,
       sources: enabledSources,
+      storage: localStorage,
+      timeZone: env.APP_TIMEZONE,
       now: () => new Date(),
     }),
     budgetMs: PIPELINE.tickBudgetMs,
@@ -164,18 +184,21 @@ async function main(): Promise<void> {
   });
 
   const started = Date.now();
-  for (let tick = 1; tick <= 40; tick++) {
-    const outcome = await engine.tick(run.id);
-    const r = await db.searchRun.findUniqueOrThrow({ where: { id: run.id } });
-    const elapsed = ((Date.now() - started) / 1000).toFixed(1);
-    console.log(
-      `tick ${tick} +${elapsed}s ${r.status} ${r.progress}% ${r.stepDetail} cost=$${Number(r.costUsd).toFixed(4)}`,
-    );
-    if (outcome.kind !== "ok" || !isActive(r.status)) {
-      if (r.error) console.log(`error: ${r.error}`);
-      break;
+  const drive = async () => {
+    for (let tick = 1; tick <= 40; tick++) {
+      const outcome = await engine.tick(run.id);
+      const r = await db.searchRun.findUniqueOrThrow({ where: { id: run.id } });
+      const elapsed = ((Date.now() - started) / 1000).toFixed(1);
+      console.log(
+        `tick ${tick} +${elapsed}s ${r.status} ${r.progress}% ${r.stepDetail} cost=$${Number(r.costUsd).toFixed(4)}`,
+      );
+      if (outcome.kind !== "ok" || !isActive(r.status)) {
+        if (r.error) console.log(`error: ${r.error}`);
+        break;
+      }
     }
-  }
+  };
+  await drive();
 
   const results = await getRunResults(run.id);
   if (results) {
@@ -193,6 +216,12 @@ async function main(): Promise<void> {
     console.log(`letters: ${withLetter}/${results.selected.length}`);
     const sample = results.selected.find((m) => m.letter?.content)?.letter?.content;
     if (sample) console.log(`sample: ${sample.subject} | ${sample.salutation}`);
+  }
+  if (values.package) {
+    await requestPackaging(run.id);
+    await drive();
+    const done = await db.searchRun.findUniqueOrThrow({ where: { id: run.id } });
+    if (done.zipFileKey) console.log(`ZIP: ${path.join(OUTPUT_DIR, done.zipFileKey)}`);
   }
   if (!values.keep) await db.candidate.delete({ where: { id: candidate.id } });
 }
