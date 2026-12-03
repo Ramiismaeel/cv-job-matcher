@@ -36,6 +36,7 @@ import {
 } from "@/components/ui/table";
 import { ScoreBadge } from "@/components/score-badge";
 import { fetchJson } from "@/lib/client/fetch-json";
+import { attributionFor } from "@/lib/jobs/attribution";
 import { formatKm, formatUsd } from "@/lib/format";
 import type { RunStatus } from "@/generated/prisma/enums";
 import type { MatchRow, RunResults as Results, RunStatusSnapshot } from "@/lib/runs/queries";
@@ -186,6 +187,7 @@ function MatchTable({
                 </TableCell>
                 <TableCell className="max-w-72 font-medium whitespace-normal">
                   {match.job.title}
+                  <SourceCredit source={match.job.source} />
                   {extra && match.selected && !match.letter ? (
                     <span className="mt-1 block text-xs font-normal text-amber-700">
                       {t.letters.missing}
@@ -229,6 +231,22 @@ function MatchTable({
         })}
       </TableBody>
     </Table>
+  );
+}
+
+/** Credit line for jobs from sources whose terms ask for one. */
+function SourceCredit({ source }: { source: string }) {
+  const credit = attributionFor(source);
+  if (!credit) return null;
+  return (
+    <a
+      href={credit.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="mt-0.5 block text-xs font-normal text-muted-foreground hover:underline"
+    >
+      {credit.label}
+    </a>
   );
 }
 

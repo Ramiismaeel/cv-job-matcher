@@ -1,6 +1,8 @@
 import "server-only";
 import { env } from "@/env";
 import type { JobSource, JobSourceId } from "../types";
+import { createAdzunaSource } from "./adzuna";
+import { createArbeitnowSource } from "./arbeitnow";
 import { createBaSource } from "./ba";
 
 let sources: JobSource[] | undefined;
@@ -12,6 +14,8 @@ export function allSources(): JobSource[] {
       searchVersion: env.BA_SEARCH_API_VERSION,
       detailsVersion: env.BA_DETAILS_API_VERSION,
     }),
+    createArbeitnowSource({ enabled: env.SOURCE_ARBEITNOW_ENABLED }),
+    createAdzunaSource({ appId: env.ADZUNA_APP_ID, appKey: env.ADZUNA_APP_KEY }),
   ];
   return sources;
 }

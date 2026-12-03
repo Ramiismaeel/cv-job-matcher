@@ -5,6 +5,8 @@ import { requireSession } from "@/lib/auth/session";
 import { saveFormAndCreateRun } from "@/lib/candidates/service";
 import { fieldErrors, searchFormSchema } from "@/lib/candidates/search-form";
 import { logger } from "@/lib/logger";
+import { deleteCandidateData } from "@/lib/retention/cleanup";
+import { prismaRetentionStore, r2RetentionStorage } from "@/lib/retention/prisma-store";
 import { t } from "@/i18n";
 
 export interface StartSearchResult {
@@ -28,4 +30,20 @@ export async function startSearchAction(input: unknown): Promise<StartSearchResu
   }
   logger.info("run_created", { candidateId: parsed.data.candidateId, runId });
   redirect(`/runs/${runId}`);
+}
+
+/** "Kandidat löschen": CV, profile, runs, letters and ZIPs (spec §11). */
+export async function deleteCandidateAction(candidateId: string): Promise<{ error?: string }> {
+  await requireSession();
+  if (typeof candidateId !== "string" || candidateId.length > 64) {
+    return { error: t.candidate.delete.failed };
+  }
+  try {
+    await deleteCandidateData(prismaRetentionStore, r2RetentionStorage, candidateId);
+  } catch (error) {
+    logger.error("candidate_delete_failed", { candidateId, error });
+    return { error: t.candidate.delete.failed };
+  }
+  logger.info("candidate_deleted", { candidateId });
+  redirect("/?deleted=1");
 }

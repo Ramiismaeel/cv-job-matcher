@@ -22,6 +22,7 @@
     "probe:r2": "tsx --require ./scripts/server-only-shim.cjs --env-file-if-exists=.env scripts/probe-r2.ts",
     "probe:anthropic": "tsx --require ./scripts/server-only-shim.cjs --env-file-if-exists=.env scripts/probe-anthropic.ts",
     "smoke:ba": "tsx --require ./scripts/server-only-shim.cjs --env-file-if-exists=.env scripts/smoke-ba.ts",
+    "smoke:sources": "tsx --require ./scripts/server-only-shim.cjs --env-file-if-exists=.env scripts/smoke-sources.ts",
     "simulate:run": "tsx --require ./scripts/server-only-shim.cjs --env-file-if-exists=.env scripts/simulate-run.ts"
   },
   "dependencies": {

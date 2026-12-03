@@ -2,6 +2,7 @@ import "server-only";
 import {
   DeleteObjectsCommand,
   GetObjectCommand,
+  HeadObjectCommand,
   ListObjectsV2Command,
   PutObjectCommand,
   S3Client,
@@ -63,6 +64,18 @@ export async function presignGet(params: {
       : undefined,
   });
   return getSignedUrl(r2(), command, { expiresIn: params.expiresInSeconds ?? 3600 });
+}
+
+/** Whether an object exists (HEAD). Other errors (credentials, network) are thrown. */
+export async function objectExists(key: string): Promise<boolean> {
+  try {
+    await r2().send(new HeadObjectCommand({ Bucket: env.R2_BUCKET, Key: key }));
+    return true;
+  } catch (error) {
+    const status = (error as { $metadata?: { httpStatusCode?: number } }).$metadata?.httpStatusCode;
+    if (status === 404) return false;
+    throw error;
+  }
 }
 
 export async function getObjectBytes(key: string): Promise<Uint8Array> {

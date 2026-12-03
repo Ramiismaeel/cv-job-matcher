@@ -20,6 +20,12 @@ export const de = {
     retry: "Erneut versuchen",
     error: "Etwas ist schiefgelaufen.",
     notFound: "Nicht gefunden.",
+    home: "Zur Startseite",
+  },
+  errorPage: {
+    title: "Diese Seite konnte nicht geladen werden.",
+    hint: "Bitte erneut versuchen. Bleibt der Fehler bestehen, die Seite neu laden oder sich neu anmelden.",
+    reference: "Fehler-ID: {id}",
   },
   login: {
     title: "Bitte melden Sie sich an.",
@@ -47,6 +53,8 @@ export const de = {
     },
     noRuns: "–",
     open: "Öffnen",
+    retention:
+      "Daten eines Kandidaten werden {days} Tage nach der letzten Aktivität automatisch gelöscht.",
   },
   upload: {
     title: "Neuer Kandidat",
@@ -66,6 +74,20 @@ export const de = {
   },
   candidate: {
     title: "Angaben prüfen",
+    delete: {
+      button: "Kandidat löschen",
+      title: "Kandidat endgültig löschen?",
+      description:
+        "Lebenslauf, Profil, alle Suchläufe, Anschreiben und ZIP-Dateien dieses Kandidaten werden gelöscht. Das lässt sich nicht rückgängig machen.",
+      confirm: "Endgültig löschen",
+      deleting: "Wird gelöscht …",
+      done: "Der Kandidat und alle zugehörigen Daten wurden gelöscht.",
+      failed: "Löschen fehlgeschlagen. Bitte erneut versuchen.",
+    },
+    runs: {
+      title: "Bisherige Suchläufe",
+      empty: "Noch keine Suchläufe.",
+    },
     description:
       "Alle Felder wurden aus dem Lebenslauf übernommen und können bearbeitet werden. Die Suche verwendet diese Angaben.",
     sections: {

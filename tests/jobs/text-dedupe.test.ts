@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { dedupeJobs } from "@/lib/jobs/dedupe";
 import type { NormalizedJobSummary } from "@/lib/jobs/types";
-import { dedupeKey, normalizeText, stripGenderSuffix } from "@/lib/text";
+import { dedupeKey, htmlToText, normalizeText, stripGenderSuffix } from "@/lib/text";
 
 describe("normalizeText", () => {
   it("transliterates umlauts and strips punctuation", () => {
@@ -59,5 +59,15 @@ describe("dedupeJobs", () => {
   it("keeps the first of two same-priority duplicates", () => {
     const result = dedupeJobs([job({ sourceId: "x" }), job({ sourceId: "y" })]);
     expect(result.map((j) => j.sourceId)).toEqual(["x"]);
+  });
+});
+
+describe("htmlToText", () => {
+  it("turns blocks and list items into lines and decodes entities", () => {
+    const html =
+      "<p><strong>Wir&nbsp;suchen</strong> Dich!</p><ul><li>React &amp; TypeScript</li><li>Gr&ouml;&szlig;e &#8211; 5</li></ul><script>x()</script>Ende<br/>jetzt";
+    expect(htmlToText(html)).toBe(
+      "Wir suchen Dich!\n\n- React & TypeScript\n- Größe – 5\nEnde\njetzt",
+    );
   });
 });

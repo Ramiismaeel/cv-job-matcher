@@ -1,9 +1,13 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
+import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireSession } from "@/lib/auth/session";
-import { getCandidate } from "@/lib/candidates/service";
+import { getCandidate, listRunsForCandidate } from "@/lib/candidates/service";
+import { formatDateTime } from "@/lib/format";
 import {
   DEFAULT_APPLICATIONS,
   DEFAULT_RADIUS_KM,
@@ -11,6 +15,7 @@ import {
 } from "@/lib/candidates/search-form";
 import { t } from "@/i18n";
 import { CandidateForm } from "./candidate-form";
+import { DeleteCandidate } from "./delete-candidate";
 
 export const metadata: Metadata = { title: t.candidate.title };
 
@@ -38,27 +43,69 @@ async function CandidateEditor({ params }: { params: Promise<{ id: string }> }) 
 
   const { profile } = candidate;
   const city = candidate.city ?? "";
+  const runs = await listRunsForCandidate(candidate.id);
   return (
-    <CandidateForm
-      suggestions={profile.desiredJobSuggestions}
-      initial={{
-        candidateId: candidate.id,
-        fullName: candidate.fullName,
-        street: candidate.street ?? "",
-        postalCode: candidate.postalCode ?? "",
-        city,
-        email: candidate.email ?? "",
-        phone: candidate.phone ?? "",
-        desiredJob: profile.desiredJobSuggestions[0] ?? profile.currentTitle ?? "",
-        applicationsWanted: DEFAULT_APPLICATIONS,
-        searchCity: city,
-        radiusKm: DEFAULT_RADIUS_KM,
-        threshold: DEFAULT_THRESHOLD,
-        skills: profile.skills,
-        languages: profile.languages,
-        summary: profile.summary,
-      }}
-    />
+    <>
+      <div className="flex justify-end">
+        <DeleteCandidate candidateId={candidate.id} />
+      </div>
+      <CandidateForm
+        suggestions={profile.desiredJobSuggestions}
+        initial={{
+          candidateId: candidate.id,
+          fullName: candidate.fullName,
+          street: candidate.street ?? "",
+          postalCode: candidate.postalCode ?? "",
+          city,
+          email: candidate.email ?? "",
+          phone: candidate.phone ?? "",
+          desiredJob: profile.desiredJobSuggestions[0] ?? profile.currentTitle ?? "",
+          applicationsWanted: DEFAULT_APPLICATIONS,
+          searchCity: city,
+          radiusKm: DEFAULT_RADIUS_KM,
+          threshold: DEFAULT_THRESHOLD,
+          skills: profile.skills,
+          languages: profile.languages,
+          summary: profile.summary,
+        }}
+      />
+      <RunList runs={runs} />
+    </>
+  );
+}
+
+function RunList({ runs }: { runs: Awaited<ReturnType<typeof listRunsForCandidate>> }) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{t.candidate.runs.title}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        {runs.length === 0 ? (
+          <p className="text-sm text-muted-foreground">{t.candidate.runs.empty}</p>
+        ) : (
+          <ul className="divide-y">
+            {runs.map((run) => (
+              <li key={run.id}>
+                <Link
+                  href={`/runs/${run.id}`}
+                  className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm hover:underline"
+                >
+                  <span>
+                    {run.desiredJob || "–"}
+                    {run.searchCity ? ` · ${run.searchCity}` : ""}
+                    <span className="ml-2 text-muted-foreground">
+                      {formatDateTime(run.createdAt)}
+                    </span>
+                  </span>
+                  <Badge variant="secondary">{t.run.status[run.status]}</Badge>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 

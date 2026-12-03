@@ -105,3 +105,23 @@ export async function saveFormAndCreateRun(values: SearchFormValues): Promise<{ 
     return { runId: run.id };
   });
 }
+
+/** Earlier runs of a candidate, newest first (candidate page). */
+export async function listRunsForCandidate(candidateId: string) {
+  const runs = await db.searchRun.findMany({
+    where: { candidateId },
+    orderBy: { createdAt: "desc" },
+    take: 50,
+    select: { id: true, status: true, params: true, createdAt: true },
+  });
+  return runs.map((run) => {
+    const params = run.params as { desiredJob?: unknown; searchCity?: unknown } | null;
+    return {
+      id: run.id,
+      status: run.status,
+      createdAt: run.createdAt,
+      desiredJob: typeof params?.desiredJob === "string" ? params.desiredJob : "",
+      searchCity: typeof params?.searchCity === "string" ? params.searchCity : "",
+    };
+  });
+}

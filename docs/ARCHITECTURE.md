@@ -1,13 +1,27 @@
 # Architecture
 
-This file is filled in phase by phase. The final version describes the request flow,
-the runner state machine, job source adapters, LLM usage and cost tracking, and the
-v2 extension points (an `Application` table and an `EmailProvider` interface).
+Request flow, the run state machine, job source adapters, Claude usage and cost tracking,
+data retention, and the v2 extension points (an `Application` table and an `EmailProvider`
+interface). Decisions and their reasons are in [`DECISIONS.md`](DECISIONS.md).
+
+## Request flow
+
+```
+Browser ──login──▶ proxy.ts (session cookie) ──▶ pages / Route Handlers ──▶ src/lib/*
+   │                                                   │
+   ├─ CV PDF ──presigned PUT──▶ R2 (cvs/{candidateId}/)│
+   ├─ POST /api/candidates/[id]/extract ──────────────▶ Claude (CV → profile) ──▶ Postgres
+   ├─ form → Server Action ──▶ SearchRun (QUEUED)
+   ├─ run page: poll GET /api/runs/[id], loop POST /api/runs/[id]/tick ──▶ engine ──▶ BA / Arbeitnow / Adzuna, Claude
+   ├─ review: PATCH matches, PUT/POST letter, POST package
+   └─ "Herunterladen" ──▶ 303 presigned GET ──▶ R2 (runs/{runId}/…zip)
+Vercel Cron (daily) ──Bearer CRON_SECRET──▶ GET /api/cron/cleanup
+```
 
 ## Layers
 
 - `src/app`: routes (pages, Server Actions, Route Handlers). Thin; delegates to `src/lib`.
-- `src/lib`: domain and infrastructure (auth, db, r2, llm, cv, jobs, matching, runner, letters, package).
+- `src/lib`: domain and infrastructure (auth, db, r2, llm, cv, jobs, matching, runs, letters, package, retention).
 - `src/i18n`: every UI string (German).
 - `config/`: tunables that are not secrets (scoring weights).
 - `prisma/`: schema and migrations.
@@ -64,8 +78,98 @@ Adapters in `src/lib/jobs/sources/` implement `JobSource` (`types.ts`): `search`
 mapping of a source's raw shapes stays in its adapter and is covered by fixture tests.
 `cache.ts` stores jobs by `(source, sourceId)` and reuses rows younger than 24 h.
 
+| Source    | Enabled                            | Search                                  | Details                        | Apply route                    |
+| --------- | ---------------------------------- | --------------------------------------- | ------------------------------ | ------------------------------ |
+| BA        | always                             | `was`, `wo`, `umkreis` (v6)             | `jobdetails` (v4)              | e-mail, employer URL or portal |
+| Arbeitnow | `SOURCE_ARBEITNOW_ENABLED=true`    | feed pages filtered by keyword and city | in the feed (`hasFullDetails`) | Arbeitnow job page             |
+| Adzuna    | `ADZUNA_APP_ID` + `ADZUNA_APP_KEY` | `what`, `where`, `distance` (km)        | none (snippet only)            | Adzuna `redirect_url`          |
+
+Credit lines for sources that ask for one are in `attribution.ts`.
+
 ## Claude usage and cost
 
 `src/lib/llm/structured.ts` makes every call: structured JSON output from a Zod schema, Zod
 validation, one retry with the validation errors, usage → cost (`pricing.ts`) → `LlmUsage` row
 and atomic `SearchRun.costUsd` increment. Per-purpose model settings are in `models.ts`.
+
+## Data retention (spec §11)
+
+`src/lib/retention/cleanup.ts` holds the rules with injected storage and database access
+(`prisma-store.ts` wires Prisma and R2):
+
+- `deleteCandidateData`: "Kandidat löschen". Deletes `cvs/{id}/` and every `runs/{runId}/`
+  prefix in R2, then the candidate row; runs, matches, letters and usage rows cascade.
+- `runCleanup`: the daily sweep behind `GET /api/cron/cleanup`. Purges candidates idle for
+  `RETENTION_DAYS` (no change to the candidate or any of its runs) and unfinished uploads
+  older than 24 h, at most 25 per call; then deletes unreferenced cached jobs older than
+  `RETENTION_DAYS` and login attempts older than 7 days.
+- An R2 lifecycle rule (2 × `RETENTION_DAYS` on `cvs/` and `runs/`) is the backstop for
+  files whose rows are gone. Logs carry ids and counts only.
+
+## v2: sending applications by e-mail (designed, not implemented)
+
+Spec §13. v1 keeps what v2 needs: `Job.applyType`/`applyEmail` are reliable (e-mail
+addresses found in URL fields are recognised, `contact.ts`), letters are stored structured
+(`Letter.content`) with `letterToPlainText` for an e-mail body, and `renderLetterPdf` renders a
+single letter for an attachment.
+
+### `Application` table
+
+```prisma
+enum ApplicationStatus {
+  DRAFT     // created from a selected match with applyType EMAIL
+  APPROVED  // the operator checked recipient, text and attachments
+  SENT
+  FAILED
+}
+
+model Application {
+  id          String            @id @default(cuid())
+  matchId     String            @unique
+  match       Match             @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  status      ApplicationStatus @default(DRAFT)
+  toEmail     String            // copied from Job.applyEmail, editable before approval
+  subject     String
+  bodyText    String            @db.Text // short cover e-mail; the letter goes as PDF
+  attachments Json              // [{ key, fileName, contentType }] in R2: letter PDF, CV
+  approvedBy  String?           // operator username
+  approvedAt  DateTime?
+  sentAt      DateTime?
+  provider    String?           // EmailProvider.id, e.g. "postmark"
+  messageId   String?           // provider's id, for bounces and support
+  error       String?           // last failure, shown in the UI (no personal data in logs)
+  attempts    Int               @default(0)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@index([status])
+}
+```
+
+Transitions: DRAFT → APPROVED only by an operator action; APPROVED → SENT | FAILED by the
+sender; FAILED → APPROVED for a retry. Nothing is ever sent without approval.
+
+### `EmailProvider` interface
+
+```ts
+export interface OutgoingEmail {
+  from: { name: string; email: string }; // a verified sender domain of the operator
+  replyTo: { name: string; email: string }; // the candidate, so answers reach them
+  to: string;
+  subject: string;
+  text: string;
+  attachments: { fileName: string; contentType: string; content: Uint8Array }[];
+  /** Application id: the provider must not send twice for the same key. */
+  idempotencyKey: string;
+}
+
+export interface EmailProvider {
+  readonly id: string; // "postmark" | "resend" | "smtp" …
+  send(email: OutgoingEmail): Promise<{ messageId: string }>;
+}
+```
+
+Sending would reuse the tick pattern: a `SENDING` step (or a small cron) takes APPROVED rows
+with a lock, sends one at a time with a per-day limit, and records `sentAt`/`messageId` or
+`error`. Prerequisites outside the code: the candidate's documented consent, a sender domain
+with SPF/DKIM/DMARC, and a provider data processing agreement (DSGVO).
