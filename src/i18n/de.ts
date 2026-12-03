@@ -21,6 +21,20 @@ export const de = {
     error: "Etwas ist schiefgelaufen.",
     notFound: "Nicht gefunden.",
   },
+  login: {
+    title: "Bitte melden Sie sich an.",
+    username: "Benutzername",
+    password: "Passwort",
+    submit: "Anmelden",
+    submitting: "Anmeldung läuft …",
+    logout: "Abmelden",
+    errors: {
+      missingFields: "Bitte Benutzername und Passwort eingeben.",
+      invalidCredentials: "Benutzername oder Passwort ist falsch.",
+      tooManyAttempts:
+        "Zu viele fehlgeschlagene Anmeldeversuche. Bitte versuchen Sie es in 15 Minuten erneut.",
+    },
+  },
   home: {
     title: "Kandidaten",
     empty: "Noch keine Kandidaten. Laden Sie einen Lebenslauf hoch, um zu beginnen.",

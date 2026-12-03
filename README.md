@@ -26,6 +26,18 @@ pnpm db:deploy            # applies prisma/migrations to your Neon database (use
 pnpm dev                  # http://localhost:3000
 ```
 
+## Operators (login)
+
+There is no signup. Operators are defined in `AUTH_USERS` (a JSON array of
+`{ "username", "passwordHash" }`). Create a hash with:
+
+```bash
+pnpm hash-password
+```
+
+After 5 failed logins from one IP within 15 minutes, further attempts are refused until the
+window has passed.
+
 ## Scripts
 
 | Script                                     | What it does                                                       |
