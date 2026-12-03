@@ -86,6 +86,16 @@ function fakeClaude(): MessagesClient {
       const queries = ["Softwareentwickler", "Webentwickler", "Informatiker"];
       return reply(JSON.stringify({ queries }), 600, 40);
     }
+    if (system.includes("Anschreiben")) {
+      const company = user.match(/Firma: (.*)/)?.[1] ?? "Ihr Unternehmen";
+      const sentence = `Simulierter Absatz für ${company} mit Bezug auf React und TypeScript aus dem Profil.`;
+      const paragraph = Array.from({ length: 5 }, () => sentence).join(" ");
+      return reply(
+        JSON.stringify({ paragraphs: [paragraph, paragraph, paragraph, paragraph] }),
+        3000,
+        900,
+      );
+    }
     const postings = [...user.matchAll(/<job_posting ref="(J\d+)">\nTitel: (.*)/g)];
     const results = postings.map(([, ref, title = ""]) => {
       const lower = title.toLowerCase();
@@ -179,6 +189,10 @@ async function main(): Promise<void> {
       );
     }
     console.log(`additional candidates: ${results.additional.length}`);
+    const withLetter = results.selected.filter((m) => m.letter?.content).length;
+    console.log(`letters: ${withLetter}/${results.selected.length}`);
+    const sample = results.selected.find((m) => m.letter?.content)?.letter?.content;
+    if (sample) console.log(`sample: ${sample.subject} | ${sample.salutation}`);
   }
   if (!values.keep) await db.candidate.delete({ where: { id: candidate.id } });
 }

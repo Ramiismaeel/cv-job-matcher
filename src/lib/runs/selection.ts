@@ -1,6 +1,6 @@
 import "server-only";
 import { db } from "@/lib/db";
-import { HttpError } from "@/lib/api";
+import { HttpError } from "@/lib/http-error";
 import { compareMatches } from "@/lib/matching/select";
 import { t } from "@/i18n";
 

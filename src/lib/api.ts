@@ -5,16 +5,9 @@ import { requireApiSession, UnauthorizedError } from "@/lib/auth/session";
 import type { SessionPayload } from "@/lib/auth/jwt";
 import { logger } from "@/lib/logger";
 
-/** Error with an HTTP status and a message that is safe to show to the operator. */
-export class HttpError extends Error {
-  constructor(
-    readonly status: number,
-    message: string,
-  ) {
-    super(message);
-    this.name = "HttpError";
-  }
-}
+import { HttpError } from "./http-error";
+
+export { HttpError };
 
 export function errorResponse(error: unknown, context: string): NextResponse {
   if (error instanceof UnauthorizedError) {

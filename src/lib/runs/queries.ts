@@ -2,6 +2,7 @@ import "server-only";
 import type { RunStatus } from "@/generated/prisma/enums";
 import { db } from "@/lib/db";
 import { runParamsSchema } from "@/lib/candidates/search-form";
+import { readLetter, type LetterContent } from "@/lib/letters/content";
 import { additionalCandidates } from "@/lib/matching/select";
 import { isActive } from "./progress";
 
@@ -68,6 +69,7 @@ export interface MatchRow {
   hardBlockers: string[];
   germanLevelRequired: string | null;
   distanceKm: number | null;
+  letter: { content: LetterContent | null; editedByUser: boolean } | null;
   job: {
     source: string;
     title: string;
@@ -107,6 +109,7 @@ export async function getRunResults(id: string): Promise<RunResults | null> {
   const matches = await db.match.findMany({
     where: { runId: id, scoredAt: { not: null } },
     include: {
+      letter: { select: { content: true, editedByUser: true } },
       job: {
         select: {
           source: true,
@@ -133,6 +136,9 @@ export async function getRunResults(id: string): Promise<RunResults | null> {
     hardBlockers: m.hardBlockers,
     germanLevelRequired: m.germanLevelRequired,
     distanceKm: m.distanceKm,
+    letter: m.letter
+      ? { content: readLetter(m.letter.content), editedByUser: m.letter.editedByUser }
+      : null,
     job: m.job,
   }));
   const selected = rows

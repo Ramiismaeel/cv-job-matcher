@@ -1,6 +1,6 @@
 import "server-only";
 import { env } from "@/env";
-import { HttpError } from "@/lib/api";
+import { HttpError } from "@/lib/http-error";
 import { applyExtractedProfile, getCandidate } from "@/lib/candidates/service";
 import { anthropic } from "@/lib/llm/client";
 import { LlmOutputError } from "@/lib/llm/structured";

@@ -7,6 +7,7 @@ import { fetchingStep } from "./fetching";
 import { prefilteringStep } from "./prefiltering";
 import { scoringStep } from "./scoring";
 import { selectingStep } from "./selecting";
+import { writingStep } from "./writing";
 
 export function createSteps(deps: StepDeps): StepHandlers {
   return {
@@ -17,7 +18,6 @@ export function createSteps(deps: StepDeps): StepHandlers {
     ENRICHING: enrichingStep(deps),
     SCORING: scoringStep(deps),
     SELECTING: selectingStep(),
-    // Letters arrive in phase 5; until then selection goes straight to review.
-    WRITING: async () => ({ next: "REVIEW" }),
+    WRITING: writingStep(deps),
   };
 }

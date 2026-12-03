@@ -20,6 +20,7 @@ export const runStateSchema = z.object({
   sourceErrors: z.number().int().min(0).optional(),
   enrichAttempts: z.record(z.string(), z.number().int()).optional(),
   scoreAttempts: z.record(z.string(), z.number().int()).optional(),
+  letterAttempts: z.record(z.string(), z.number().int()).optional(),
   shortlistSize: z.number().int().optional(),
   shortfall: z.number().int().optional(),
   consecutiveErrors: z.number().int().min(0).optional(),

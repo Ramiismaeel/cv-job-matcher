@@ -21,6 +21,7 @@ import { fetchJson } from "@/lib/client/fetch-json";
 import { formatKm, formatUsd } from "@/lib/format";
 import type { MatchRow, RunResults as Results } from "@/lib/runs/queries";
 import { format, t } from "@/i18n";
+import { LetterPanel } from "./letter-panel";
 
 const r = t.run.results;
 
@@ -115,19 +116,30 @@ function MatchTable({
   rows,
   numbered,
   action,
+  extra,
+  open: controlledOpen,
+  onToggle,
 }: {
   rows: MatchRow[];
   numbered: boolean;
   action?: (match: MatchRow) => React.ReactNode;
+  /** Rendered under the details of an expanded row (the letter panel). */
+  extra?: (match: MatchRow) => React.ReactNode;
+  /** Controlled expansion (optional); otherwise the table keeps its own state. */
+  open?: ReadonlySet<string>;
+  onToggle?: (id: string) => void;
 }) {
-  const [open, setOpen] = useState<Set<string>>(new Set());
-  const toggle = (id: string) =>
-    setOpen((current) => {
-      const next = new Set(current);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+  const [ownOpen, setOwnOpen] = useState<Set<string>>(new Set());
+  const open = controlledOpen ?? ownOpen;
+  const toggle =
+    onToggle ??
+    ((id: string) =>
+      setOwnOpen((current) => {
+        const next = new Set(current);
+        if (next.has(id)) next.delete(id);
+        else next.add(id);
+        return next;
+      }));
   const columns = 8;
 
   return (
@@ -155,6 +167,11 @@ function MatchTable({
                 </TableCell>
                 <TableCell className="max-w-72 font-medium whitespace-normal">
                   {match.job.title}
+                  {extra && match.selected && !match.letter ? (
+                    <span className="mt-1 block text-xs font-normal text-amber-700">
+                      {t.letters.missing}
+                    </span>
+                  ) : null}
                 </TableCell>
                 <TableCell className="max-w-56 whitespace-normal">{match.job.company}</TableCell>
                 <TableCell>{match.job.city}</TableCell>
@@ -182,8 +199,9 @@ function MatchTable({
               </TableRow>
               {expanded ? (
                 <TableRow className="bg-muted/30 hover:bg-muted/30">
-                  <TableCell colSpan={columns} className="whitespace-normal">
+                  <TableCell colSpan={columns} className="space-y-4 whitespace-normal">
                     <MatchDetails match={match} />
+                    {extra?.(match)}
                   </TableCell>
                 </TableRow>
               ) : null}
@@ -203,13 +221,49 @@ export function RunResults({ runId, editable }: { runId: string; editable: boole
     queryFn: () => fetchJson<Results>(`/api/runs/${runId}/results`),
   });
 
+  const [generating, setGenerating] = useState<Set<string>>(new Set());
+  const [openSelected, setOpenSelected] = useState<Set<string>>(new Set());
+  const toggleOpen = (id: string) =>
+    setOpenSelected((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  const refresh = () => queryClient.invalidateQueries({ queryKey });
+
+  async function generateLetter(matchId: string) {
+    setGenerating((s) => new Set(s).add(matchId));
+    try {
+      await fetchJson(`/api/runs/${runId}/matches/${matchId}/letter`, { method: "POST" });
+      toast.success(t.letters.regenerated);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t.letters.errors.failed);
+    } finally {
+      setGenerating((s) => {
+        const next = new Set(s);
+        next.delete(matchId);
+        return next;
+      });
+      await refresh();
+    }
+  }
+
   const toggleSelected = useMutation({
     mutationFn: ({ matchId, selected }: { matchId: string; selected: boolean }) =>
       fetchJson(`/api/runs/${runId}/matches/${matchId}`, {
         method: "PATCH",
         body: JSON.stringify({ selected }),
       }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey }),
+    onSuccess: async (_data, { matchId, selected }) => {
+      await refresh();
+      // A job added by hand needs its Anschreiben: write it right away.
+      if (selected) {
+        setOpenSelected((current) => new Set(current).add(matchId));
+        const row = data?.additional.find((m) => m.id === matchId);
+        if (!row?.letter) void generateLetter(matchId);
+      }
+    },
     onError: (error) => toast.error(error instanceof Error ? error.message : t.common.error),
   });
 
@@ -260,6 +314,18 @@ export function RunResults({ runId, editable }: { runId: string; editable: boole
             <MatchTable
               rows={data.selected}
               numbered
+              open={openSelected}
+              onToggle={toggleOpen}
+              extra={(match) => (
+                <LetterPanel
+                  runId={runId}
+                  match={match}
+                  editable={editable}
+                  generating={generating.has(match.id)}
+                  onGenerate={(id) => void generateLetter(id)}
+                  onSaved={() => void refresh()}
+                />
+              )}
               action={
                 editable
                   ? (match) => (

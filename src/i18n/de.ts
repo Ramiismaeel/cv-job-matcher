@@ -140,6 +140,7 @@ export const de = {
       enriching: "Details geladen: {done} von {total}",
       scoring: "Bewertet: {done} von {total}",
       selected: "{count} Stellen ausgewählt",
+      writing: "Anschreiben verfasst: {done} von {total}",
     },
     errors: {
       costLimit:
@@ -207,6 +208,29 @@ export const de = {
       details: "Details",
       openAd: "Anzeige öffnen",
       via: "via {source}",
+    },
+  },
+  letters: {
+    title: "Anschreiben",
+    edit: "Bearbeiten",
+    regenerate: "Neu generieren",
+    regenerating: "Wird neu verfasst …",
+    generate: "Anschreiben erstellen",
+    save: "Speichern",
+    cancel: "Abbrechen",
+    saved: "Anschreiben gespeichert.",
+    regenerated: "Anschreiben neu verfasst.",
+    edited: "bearbeitet",
+    missing: "Für diese Stelle gibt es noch kein Anschreiben.",
+    regenerateConfirm:
+      "Das Anschreiben wird neu verfasst. Ihre Änderungen an diesem Anschreiben gehen verloren.",
+    subject: "Betreff",
+    paragraphs: "Text (Absätze durch eine Leerzeile trennen)",
+    words: "{count} Wörter",
+    errors: {
+      notFound: "Anschreiben nicht gefunden.",
+      corrupt: "Das gespeicherte Anschreiben ist beschädigt. Bitte neu generieren.",
+      failed: "Das Anschreiben konnte nicht erstellt werden. Bitte erneut versuchen.",
     },
   },
 } as const;

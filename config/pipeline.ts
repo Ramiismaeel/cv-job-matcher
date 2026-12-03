@@ -25,6 +25,11 @@ export const PIPELINE = {
   scoreDescriptionChars: 6_000,
   /** Scoring attempts per job before it is given up (scored 0). */
   maxScoreAttempts: 2,
+  /** Letters written in parallel per round, and the budget a round needs (thinking is on). */
+  letterParallelCalls: 3,
+  minBudgetForLetterMs: 25_000,
+  /** Letter attempts per job before it is left for "Neu generieren" in the review. */
+  maxLetterAttempts: 2,
   /** Consecutive failing ticks before the run is marked FAILED. */
   maxConsecutiveErrors: 3,
   /** Pause before the retry after the 1st, 2nd, … consecutive error. */
