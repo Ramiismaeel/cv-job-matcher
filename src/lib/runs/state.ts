@@ -17,6 +17,8 @@ export const runStateSchema = z.object({
     .optional(),
   /** Dedupe keys of the jobs collected so far (≤ maxUniqueJobs). */
   seenKeys: z.array(z.string()).optional(),
+  /** Jobs accepted per query (index = query index), for the per-query quota. */
+  queryCounts: z.array(z.number().int().min(0)).optional(),
   sourceErrors: z.number().int().min(0).optional(),
   enrichAttempts: z.record(z.string(), z.number().int()).optional(),
   scoreAttempts: z.record(z.string(), z.number().int()).optional(),

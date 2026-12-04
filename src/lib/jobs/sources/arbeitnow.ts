@@ -5,6 +5,7 @@ import { htmlToText, normalizeText } from "@/lib/text";
 import { SOURCE_ATTRIBUTION } from "../attribution";
 import { normalizeUrl } from "../contact";
 import {
+  isNationwide,
   JobSourceError,
   type JobSearchPage,
   type JobSearchQuery,
@@ -173,8 +174,12 @@ export function createArbeitnowSource(config: ArbeitnowSourceConfig): JobSource 
 
     async search(query: JobSearchQuery): Promise<JobSearchPage> {
       const feed = await feedPage(query.page);
+      const nationwide = isNationwide(query);
       const jobs = feed.jobs
-        .filter((job) => matchesLocation(job, query.city) && matchesQuery(job, query.query))
+        .filter(
+          (job) =>
+            (nationwide || matchesLocation(job, query.city)) && matchesQuery(job, query.query),
+        )
         .map(mapArbeitnowJob);
       return { jobs, hasMore: feed.hasNext && query.page < ARBEITNOW_MAX_PAGES };
     },

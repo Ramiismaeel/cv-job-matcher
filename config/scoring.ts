@@ -19,3 +19,9 @@ export const HARD_BLOCKER_CAP = 50;
  * this many points (default threshold 70 → 60–69, as in the spec).
  */
 export const NEAR_MISS_BAND = 10;
+
+/**
+ * "Weitere Treffer" always lists at least this many of the best scored jobs, even
+ * below the near-miss band, so a run with no qualified job is never an empty page.
+ */
+export const MIN_ADDITIONAL_SHOWN = 10;

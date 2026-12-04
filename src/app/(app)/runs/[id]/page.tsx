@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireSession } from "@/lib/auth/session";
-import { formatDateTime, formatKm } from "@/lib/format";
+import { formatDateTime, formatSearchArea } from "@/lib/format";
 import { getRunStatus, getRunSummary } from "@/lib/runs/queries";
 import { format, t } from "@/i18n";
 import { RunMonitor } from "./run-monitor";
@@ -43,8 +43,7 @@ async function RunView({ params }: { params: Promise<{ id: string }> }) {
         <p className="text-sm text-muted-foreground">
           {format(t.run.params, {
             job: run.params.desiredJob,
-            city: run.params.searchCity,
-            radius: formatKm(run.params.radiusKm),
+            area: formatSearchArea(run.params),
             threshold: run.params.threshold,
           })}{" "}
           · {formatDateTime(run.createdAt)}

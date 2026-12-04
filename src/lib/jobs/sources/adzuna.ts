@@ -5,6 +5,7 @@ import { SOURCE_ATTRIBUTION } from "../attribution";
 import { normalizeUrl } from "../contact";
 import { isValidPoint } from "../geo";
 import {
+  isNationwide,
   JobSourceError,
   type JobSearchPage,
   type JobSearchQuery,
@@ -107,10 +108,13 @@ export function createAdzunaSource(config: AdzunaSourceConfig): JobSource {
         app_key: config.appKey,
         results_per_page: String(ADZUNA_PAGE_SIZE),
         what: query.query,
-        where: query.city,
-        distance: String(query.radiusKm),
         "content-type": "application/json",
       });
+      // Without `where`/`distance` Adzuna searches all of Germany (the `de` endpoint).
+      if (!isNationwide(query)) {
+        params.set("where", query.city);
+        params.set("distance", String(query.radiusKm));
+      }
       const response = await fetchWithRetry(
         `${baseUrl}/${query.page}?${params}`,
         { headers: { Accept: "application/json" } },

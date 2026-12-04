@@ -1,11 +1,47 @@
 import { describe, expect, it } from "vitest";
 import {
   createPrefilter,
+  isTraineePosition,
   rankForShortlist,
   shortlistSize,
   stem,
   tokenize,
 } from "@/lib/matching/prefilter";
+import { perQueryQuota } from "@/lib/runs/steps/fetching";
+
+describe("isTraineePosition", () => {
+  it.each([
+    'Duales Studium "Elektrotechnik" (B. Eng.) an der HTW Berlin',
+    "Ausbildung zum Elektroniker (m/w/d) für Gebäude- und Infrastruktur",
+    "Kombi-Ausbildung Industrieelektriker:in und Lokführer:in in der S-Bahn 2027",
+    "Minijob (m/w/d) Physik-Privatlehrer in Berlin",
+    "Praktikant (m/w/d) Photovoltaik",
+    "Werkstudent Elektrotechnik (m/w/d)",
+    "Auszubildende zum Mechatroniker",
+    "Masterarbeit im Bereich Solartechnik",
+  ])("flags %s", (title) => {
+    expect(isTraineePosition(title)).toBe(true);
+  });
+
+  it.each([
+    "Servicetechniker (m/w/x) Analyse und Messtechnik",
+    "Elektroniker (m/w/d) Energie- und Gebäudetechnik",
+    "Projektleiter Photovoltaik (m/w/d)",
+    "Ausbilder Elektrotechnik (m/w/d)",
+    "Ingenieur (m/w/d) mit abgeschlossenem Studium",
+  ])("keeps %s", (title) => {
+    expect(isTraineePosition(title)).toBe(false);
+  });
+});
+
+describe("perQueryQuota", () => {
+  it("splits the job budget across the queries", () => {
+    expect(perQueryQuota(150, 5)).toBe(30);
+    expect(perQueryQuota(150, 4)).toBe(38);
+    expect(perQueryQuota(150, 1)).toBe(150);
+    expect(perQueryQuota(150, 0)).toBe(150);
+  });
+});
 
 describe("stem / tokenize", () => {
   it("strips common German suffixes but keeps short words", () => {

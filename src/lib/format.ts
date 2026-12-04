@@ -25,3 +25,10 @@ export function formatKm(value: number | null | undefined): string {
   if (value === null || value === undefined) return "–";
   return `${new Intl.NumberFormat("de-DE", { maximumFractionDigits: 0 }).format(value)} km`;
 }
+
+/** Search area of a run: "Ganz Deutschland" or "Berlin, Umkreis 50 km". */
+export function formatSearchArea(params: { searchCity?: string; radiusKm?: number }): string {
+  const city = params.searchCity?.trim() ?? "";
+  if (!city || !params.radiusKm) return "Ganz Deutschland";
+  return `${city}, Umkreis ${formatKm(params.radiusKm)}`;
+}

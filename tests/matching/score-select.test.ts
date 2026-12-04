@@ -74,7 +74,13 @@ describe("additionalCandidates", () => {
       m("low", 59),
       m("x", null),
     ];
-    expect(additionalCandidates(rows, 70).map((x) => x.id)).toEqual(["over", "near"]);
+    expect(additionalCandidates(rows, 70, 2).map((x) => x.id)).toEqual(["over", "near"]);
+  });
+
+  it("fills up with the best lower scores when few jobs are near the threshold", () => {
+    const rows = [m("a", 58), m("b", 40), m("c", 49), m("d", null), m("sel", 90, null, true)];
+    expect(additionalCandidates(rows, 70, 2).map((x) => x.id)).toEqual(["a", "c"]);
+    expect(additionalCandidates(rows, 70).map((x) => x.id)).toEqual(["a", "c", "b"]);
   });
 });
 

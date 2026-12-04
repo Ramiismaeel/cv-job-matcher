@@ -110,6 +110,8 @@ export const de = {
       searchCity: "Suchort",
       radiusKm: "Umkreis",
       radiusOption: "{km} km",
+      radiusNationwide: "Ganz Deutschland",
+      searchCityNationwide: "Nicht nötig bei „Ganz Deutschland“",
       threshold: "Mindest-Match in %",
       skills: "Fähigkeiten",
       addSkill: "Fähigkeit hinzufügen",
@@ -191,18 +193,19 @@ export const de = {
     cancelConfirm: "Suchlauf wirklich abbrechen?",
     cancelled: "Der Suchlauf wurde abgebrochen.",
     newSearch: "Neue Suche mit diesem Kandidaten",
-    params: "{job} · {city} · Umkreis {radius} · Mindest-Match {threshold} %",
+    params: "{job} · {area} · Mindest-Match {threshold} %",
     results: {
       title: "Ausgewählte Stellen",
       summary: "{count} von {wanted} Stellen ausgewählt · Kosten {cost}",
       shortfall:
         "Nur {count} von {wanted} Stellen erreichen den Mindest-Match von {threshold} %. Weitere Stellen können unten von Hand hinzugefügt werden.",
       empty:
-        "Keine Stelle erreicht den Mindest-Match. Senken Sie den Mindest-Match oder vergrößern Sie den Umkreis.",
+        "Keine Stelle erreicht den Mindest-Match. Die besten gefundenen Stellen stehen unten unter „Weitere Treffer“ und können von Hand hinzugefügt werden. Für bessere Treffer eine Stellenbezeichnung wählen, die zur bisherigen Berufserfahrung passt, oder den Mindest-Match senken.",
       noJobs:
         "Für diese Suche wurden keine Stellen gefunden. Versuchen Sie eine andere Stellenbezeichnung oder einen größeren Umkreis.",
       additional: "Weitere Treffer",
-      additionalHint: "Stellen knapp unter dem Mindest-Match oder über der gewünschten Anzahl.",
+      additionalHint:
+        "Die besten nicht ausgewählten Stellen: unter dem Mindest-Match oder über der gewünschten Anzahl.",
       columns: {
         position: "#",
         title: "Titel",

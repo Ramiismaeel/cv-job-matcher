@@ -27,6 +27,22 @@ describe("searchFormSchema", () => {
     expect(parsed.threshold).toBe(70);
   });
 
+  it("accepts 'Ganz Deutschland' (radius 0) without a search city and clears the city", () => {
+    const parsed = searchFormSchema.parse({ ...valid, radiusKm: "0", searchCity: "Göttingen" });
+    expect(parsed.radiusKm).toBe(0);
+    expect(parsed.searchCity).toBe("");
+    expect(searchFormSchema.safeParse({ ...valid, radiusKm: "0", searchCity: "" }).success).toBe(
+      true,
+    );
+  });
+
+  it("requires a search city for a radius search", () => {
+    const result = searchFormSchema.safeParse({ ...valid, radiusKm: "25", searchCity: "" });
+    expect(result.success).toBe(false);
+    if (result.success) return;
+    expect(fieldErrors(result.error).searchCity).toMatch(/Suchort/);
+  });
+
   it("allows empty optional contact fields", () => {
     expect(
       searchFormSchema.safeParse({ ...valid, email: "", postalCode: "", street: "" }).success,

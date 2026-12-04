@@ -1,7 +1,12 @@
 import "server-only";
 import { PIPELINE } from "@config/pipeline";
 import { db } from "@/lib/db";
-import { createPrefilter, rankForShortlist, shortlistSize } from "@/lib/matching/prefilter";
+import {
+  createPrefilter,
+  isTraineePosition,
+  rankForShortlist,
+  shortlistSize,
+} from "@/lib/matching/prefilter";
 import { format, t } from "@/i18n";
 import type { StepHandler } from "../engine";
 import { loadRunInput } from "./context";
@@ -29,9 +34,13 @@ export function prefilteringStep(): StepHandler {
       ],
       skills: profile.skills,
     });
+    // Apprenticeships, student jobs, internships and Minijobs are skipped unless
+    // the operator searches for exactly that (e.g. "Ausbildung Elektroniker").
+    const allowTrainee = isTraineePosition(params.desiredJob);
     const scored = matches.map((m) => ({
       id: m.id,
       prefilterScore: score(m.job),
+      excluded: !allowTrainee && isTraineePosition(m.job.title),
       distanceKm: m.distanceKm,
       publishedAt: m.job.publishedAt,
     }));
@@ -40,7 +49,12 @@ export function prefilteringStep(): StepHandler {
       PIPELINE.shortlistFactor,
       PIPELINE.shortlistCap,
     );
-    const shortlisted = new Set(rankForShortlist(scored, size).map((m) => m.id));
+    const shortlisted = new Set(
+      rankForShortlist(
+        scored.filter((m) => !m.excluded),
+        size,
+      ).map((m) => m.id),
+    );
 
     await db.$transaction(
       scored.map((m) =>

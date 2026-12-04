@@ -244,7 +244,11 @@ export function CandidateForm({
           >
             <Input
               {...inputProps("searchCity")}
-              value={values.searchCity}
+              value={Number(values.radiusKm) === 0 ? "" : (values.searchCity ?? "")}
+              placeholder={
+                Number(values.radiusKm) === 0 ? t.candidate.fields.searchCityNationwide : undefined
+              }
+              disabled={Number(values.radiusKm) === 0}
               onChange={(e) => set("searchCity", e.target.value)}
             />
           </Field>
@@ -264,7 +268,9 @@ export function CandidateForm({
               <SelectContent>
                 {RADIUS_OPTIONS.map((km) => (
                   <SelectItem key={km} value={String(km)}>
-                    {format(t.candidate.fields.radiusOption, { km })}
+                    {km === 0
+                      ? t.candidate.fields.radiusNationwide
+                      : format(t.candidate.fields.radiusOption, { km })}
                   </SelectItem>
                 ))}
               </SelectContent>

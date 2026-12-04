@@ -115,13 +115,18 @@ export async function listRunsForCandidate(candidateId: string) {
     select: { id: true, status: true, params: true, createdAt: true },
   });
   return runs.map((run) => {
-    const params = run.params as { desiredJob?: unknown; searchCity?: unknown } | null;
+    const params = run.params as {
+      desiredJob?: unknown;
+      searchCity?: unknown;
+      radiusKm?: unknown;
+    } | null;
     return {
       id: run.id,
       status: run.status,
       createdAt: run.createdAt,
       desiredJob: typeof params?.desiredJob === "string" ? params.desiredJob : "",
       searchCity: typeof params?.searchCity === "string" ? params.searchCity : "",
+      radiusKm: typeof params?.radiusKm === "number" ? params.radiusKm : 0,
     };
   });
 }

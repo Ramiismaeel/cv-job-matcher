@@ -222,6 +222,23 @@ describe("createBaSource", () => {
     expect(calls[0]!.headers["X-API-Key"]).toBe(BA_API_KEY);
   });
 
+  it("searches all of Germany without wo/umkreis when the radius is 0", async () => {
+    const { impl, calls } = fakeFetch([
+      { status: 200, body: fixture("search-v6-goettingen-frontend") },
+    ]);
+    const source = createBaSource({
+      searchVersion: "v6",
+      detailsVersion: "v4",
+      baseUrl: "https://ba.test",
+      retry: { fetchImpl: impl, sleep: async () => {} },
+    });
+    await source.search({ query: "Photovoltaik-Techniker", city: "", radiusKm: 0, page: 1 });
+    const params = new URL(calls[0]!.url).searchParams;
+    expect(params.has("wo")).toBe(false);
+    expect(params.has("umkreis")).toBe(false);
+    expect(params.get("was")).toBe("Photovoltaik-Techniker");
+  });
+
   it("requests details by base64 reference number", async () => {
     const { impl, calls } = fakeFetch([
       { status: 200, body: fixture("details-v4-goettingen-first") },

@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireSession } from "@/lib/auth/session";
 import { getCandidate, listRunsForCandidate } from "@/lib/candidates/service";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, formatSearchArea } from "@/lib/format";
 import {
   DEFAULT_APPLICATIONS,
   DEFAULT_RADIUS_KM,
@@ -93,7 +93,7 @@ function RunList({ runs }: { runs: Awaited<ReturnType<typeof listRunsForCandidat
                 >
                   <span>
                     {run.desiredJob || "–"}
-                    {run.searchCity ? ` · ${run.searchCity}` : ""}
+                    {` · ${formatSearchArea(run)}`}
                     <span className="ml-2 text-muted-foreground">
                       {formatDateTime(run.createdAt)}
                     </span>

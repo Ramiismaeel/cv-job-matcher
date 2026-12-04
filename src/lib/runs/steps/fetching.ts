@@ -45,6 +45,24 @@ export function advanceCursor(
   return null;
 }
 
+/**
+ * Each query may contribute at most its share of the job budget, so the first
+ * (often broad) query cannot fill all slots and starve the others.
+ */
+export function perQueryQuota(maxJobs: number, queryCount: number): number {
+  return Math.ceil(maxJobs / Math.max(1, queryCount));
+}
+
+/** Move to the first source, first page of the next query (null when none is left). */
+function nextQuery(
+  cursor: { queryIndex: number },
+  queryCount: number,
+): { queryIndex: number; sourceIndex: number; page: number } | null {
+  return cursor.queryIndex + 1 < queryCount
+    ? { queryIndex: cursor.queryIndex + 1, sourceIndex: 0, page: 1 }
+    : null;
+}
+
 /** FETCHING: every query × enabled source, paged, until ~150 unique jobs. */
 export function fetchingStep(deps: StepDeps): StepHandler {
   return async (ctx) => {
@@ -54,6 +72,8 @@ export function fetchingStep(deps: StepDeps): StepHandler {
     const sources = deps.sources();
     if (sources.length === 0) throw new FatalRunError(t.run.errors.noSources);
     const seen = new Set(state.seenKeys ?? []);
+    const quota = perQueryQuota(PIPELINE.maxUniqueJobs, queries.length);
+    const counts = queries.map((_, i) => state.queryCounts?.[i] ?? 0);
     let cursor = state.fetch ?? { queryIndex: 0, sourceIndex: 0, page: 1 };
     let exhausted = false;
 
@@ -63,6 +83,16 @@ export function fetchingStep(deps: StepDeps): StepHandler {
       if (!query || !source) {
         exhausted = true;
         break;
+      }
+      if ((counts[cursor.queryIndex] ?? 0) >= quota) {
+        const next = nextQuery(cursor, queries.length);
+        if (!next) {
+          exhausted = true;
+          break;
+        }
+        cursor = next;
+        state.fetch = cursor;
+        continue;
       }
 
       let jobs: NormalizedJobSummary[] = [];
@@ -86,8 +116,11 @@ export function fetchingStep(deps: StepDeps): StepHandler {
       }
 
       const fresh = dedupeJobs(jobs).filter((job) => !seen.has(jobDedupeKey(job)));
-      const room = PIPELINE.maxUniqueJobs - seen.size;
-      const accepted = fresh.slice(0, room);
+      const room = Math.min(
+        PIPELINE.maxUniqueJobs - seen.size,
+        quota - (counts[cursor.queryIndex] ?? 0),
+      );
+      const accepted = fresh.slice(0, Math.max(0, room));
       if (accepted.length > 0) {
         const rows = await upsertJobSummaries(accepted, deps.now());
         const distanceById = new Map(
@@ -102,8 +135,10 @@ export function fetchingStep(deps: StepDeps): StepHandler {
           skipDuplicates: true,
         });
         for (const job of accepted) seen.add(jobDedupeKey(job));
+        counts[cursor.queryIndex] = (counts[cursor.queryIndex] ?? 0) + accepted.length;
       }
       state.seenKeys = [...seen];
+      state.queryCounts = counts;
 
       const next = advanceCursor(
         cursor,

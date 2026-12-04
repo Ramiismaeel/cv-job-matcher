@@ -1,4 +1,5 @@
 import { Document, Link, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
+import { formatSearchArea } from "@/lib/format";
 import { PDF_FONT, registerPdfFonts } from "./fonts";
 import { cityForAddress } from "./names";
 import { APPLY_LABEL, applyTarget, displayUrl, wrapToken } from "./overview";
@@ -62,8 +63,8 @@ export function OverviewDocument({
       <Page size="A4" orientation="landscape" style={styles.page}>
         <Text style={styles.title}>Bewerbungsübersicht: {candidate.fullName}</Text>
         <Text style={styles.meta}>
-          {params.desiredJob} · {params.searchCity}, Umkreis {params.radiusKm} km · Mindest-Match{" "}
-          {params.threshold} % · {rows.length} Bewerbungen · erstellt am {generatedOn}
+          {params.desiredJob} · {formatSearchArea(params)} · Mindest-Match {params.threshold} % ·{" "}
+          {rows.length} Bewerbungen · erstellt am {generatedOn}
         </Text>
 
         <View style={styles.table}>

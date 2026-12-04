@@ -32,8 +32,10 @@ export const profileSchema = z.object({
   desiredJobSuggestions: z
     .array(text(120).min(1))
     .min(1)
-    .max(3)
-    .describe("1–3 realistic German job titles to search for, best fit first"),
+    .max(5)
+    .describe(
+      "3–5 realistic German job titles to search for, based on the actual work experience, best fit first",
+    ),
   yearsOfExperience: z.number().min(0).max(60).nullable().describe("Total professional years"),
   skills: z.array(text(80).min(1)).max(80).describe("Hard skills: tools, technologies, methods"),
   softSkills: z.array(text(80).min(1)).max(30),

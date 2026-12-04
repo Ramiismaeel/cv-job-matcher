@@ -3,6 +3,7 @@ import { fetchWithRetry, type RetryOptions } from "@/lib/http";
 import { emailFromUrlField, extractContactPerson, extractEmail, normalizeUrl } from "../contact";
 import { isValidPoint } from "../geo";
 import {
+  isNationwide,
   JobSourceError,
   type GeoPoint,
   type JobSearchPage,
@@ -245,14 +246,15 @@ export function createBaSource(config: BaSourceConfig): JobSource {
     isEnabled: () => true,
 
     async search(query: JobSearchQuery): Promise<JobSearchPage> {
-      const params = new URLSearchParams({
-        was: query.query,
-        wo: query.city,
-        umkreis: String(query.radiusKm),
-        angebotsart: "1",
-        page: String(query.page),
-        size: String(BA_PAGE_SIZE),
-      });
+      const params = new URLSearchParams({ was: query.query });
+      // Without `wo`/`umkreis` the BA searches all of Germany ("LANDSUCHE").
+      if (!isNationwide(query)) {
+        params.set("wo", query.city);
+        params.set("umkreis", String(query.radiusKm));
+      }
+      params.set("angebotsart", "1");
+      params.set("page", String(query.page));
+      params.set("size", String(BA_PAGE_SIZE));
       const body = await getJson(`${baseUrl}/pc/${config.searchVersion}/jobs?${params}`);
       const page = mapBaSearchResponse(body);
       const hasMore =

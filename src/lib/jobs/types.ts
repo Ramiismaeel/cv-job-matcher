@@ -13,10 +13,20 @@ export interface GeoPoint {
 
 export interface JobSearchQuery {
   query: string;
+  /** Empty together with radiusKm 0: search all of Germany. */
   city: string;
+  /** 0 = all of Germany (no location filter). */
   radiusKm: number;
   /** 1-based. */
   page: number;
+}
+
+/** Radius value that means "search all of Germany". */
+export const NATIONWIDE_RADIUS_KM = 0;
+
+/** True when the search has no location filter (all of Germany). */
+export function isNationwide(query: Pick<JobSearchQuery, "city" | "radiusKm">): boolean {
+  return query.radiusKm <= NATIONWIDE_RADIUS_KM || query.city.trim() === "";
 }
 
 export interface NormalizedJobSummary {

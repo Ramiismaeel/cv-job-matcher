@@ -110,6 +110,30 @@ export function createPrefilter(profile: PrefilterProfile) {
   };
 }
 
+/**
+ * Training and student positions (Ausbildung, duales Studium, Praktikum,
+ * Werkstudent, Abschlussarbeit) and Minijobs. Matched on the normalized title
+ * (umlauts transliterated, lower case).
+ */
+const TRAINEE_PATTERNS: readonly RegExp[] = [
+  /\bausbildung/,
+  /\bazubi/,
+  /auszubildende/,
+  /\bumschulung/,
+  /\bdual(?:es|er|en)? (?:studium|student|studiengang)/,
+  /praktikum|praktikant/,
+  /werkstudent/,
+  /\b(?:bachelor|master|abschluss)arbeit/,
+  /\bminijob/,
+  /\bschueler/,
+];
+
+/** True for apprenticeship, student and internship positions and Minijobs. */
+export function isTraineePosition(title: string): boolean {
+  const text = normalizeText(title);
+  return TRAINEE_PATTERNS.some((pattern) => pattern.test(text));
+}
+
 export function shortlistSize(applicationsWanted: number, factor: number, cap: number): number {
   return Math.min(factor * applicationsWanted, cap);
 }

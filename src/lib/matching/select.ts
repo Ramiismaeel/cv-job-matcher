@@ -1,4 +1,4 @@
-import { NEAR_MISS_BAND } from "@config/scoring";
+import { MIN_ADDITIONAL_SHOWN, NEAR_MISS_BAND } from "@config/scoring";
 
 export interface SelectableMatch {
   id: string;
@@ -37,14 +37,16 @@ export function selectMatches<T extends SelectableMatch>(
 /**
  * Jobs the operator may add by hand: not selected, scored at least
  * `threshold − NEAR_MISS_BAND` (this includes qualified jobs that did not fit
- * into applicationsWanted).
+ * into applicationsWanted). If fewer than `minShown` qualify, the best of the
+ * remaining scored jobs fill the list up to `minShown`.
  */
 export function additionalCandidates<T extends SelectableMatch & { selected: boolean }>(
   matches: readonly T[],
   threshold: number,
+  minShown = MIN_ADDITIONAL_SHOWN,
 ): T[] {
   const floor = threshold - NEAR_MISS_BAND;
-  return matches
-    .filter((m) => !m.selected && m.score !== null && m.score >= floor)
-    .sort(compareMatches);
+  const scored = matches.filter((m) => !m.selected && m.score !== null).sort(compareMatches);
+  const near = scored.filter((m) => (m.score ?? 0) >= floor);
+  return near.length >= minShown ? near : scored.slice(0, minShown);
 }
