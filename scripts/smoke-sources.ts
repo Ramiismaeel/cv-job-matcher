@@ -2,13 +2,16 @@
  * Live check of the optional job sources (no database needed).
  *   pnpm smoke:sources --source arbeitnow --query "Entwickler" --city Berlin
  *   pnpm smoke:sources --source adzuna --query "Koch" --city Göttingen --radius 30
- *   … --save-fixtures   # writes tests/fixtures/{arbeitnow|adzuna}/live-*.json
- * Adzuna needs ADZUNA_APP_ID and ADZUNA_APP_KEY (in .env).
+ *   pnpm smoke:sources --source jooble --query "Koch" --city Göttingen --radius 30
+ *   … --save-fixtures   # writes tests/fixtures/{arbeitnow|adzuna|jooble}/live-*.json
+ * Adzuna needs ADZUNA_APP_ID and ADZUNA_APP_KEY, Jooble needs JOOBLE_API_KEY (in .env).
+ * Each Jooble call counts against its daily limit of 100 requests.
  */
 import { writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { ADZUNA_BASE_URL, createAdzunaSource } from "@/lib/jobs/sources/adzuna";
 import { ARBEITNOW_FEED_URL, createArbeitnowSource } from "@/lib/jobs/sources/arbeitnow";
+import { createJoobleSource, JOOBLE_BASE_URL, parseJoobleBody } from "@/lib/jobs/sources/jooble";
 
 const { values } = parseArgs({
   options: {
@@ -23,13 +26,18 @@ const { values } = parseArgs({
 async function main(): Promise<void> {
   const appId = process.env.ADZUNA_APP_ID?.trim();
   const appKey = process.env.ADZUNA_APP_KEY?.trim();
+  const joobleKey = process.env.JOOBLE_API_KEY?.trim();
   const isAdzuna = values.source === "adzuna";
+  const isJooble = values.source === "jooble";
   if (isAdzuna && (!appId || !appKey)) {
     throw new Error("Set ADZUNA_APP_ID and ADZUNA_APP_KEY to test Adzuna.");
   }
+  if (isJooble && !joobleKey) throw new Error("Set JOOBLE_API_KEY to test Jooble.");
   const source = isAdzuna
     ? createAdzunaSource({ appId, appKey })
-    : createArbeitnowSource({ enabled: true });
+    : isJooble
+      ? createJoobleSource({ apiKey: joobleKey })
+      : createArbeitnowSource({ enabled: true });
   const query = {
     query: values.query,
     city: values.city,
@@ -45,7 +53,23 @@ async function main(): Promise<void> {
     );
   }
 
-  if (values["save-fixtures"]) {
+  if (values["save-fixtures"] && isJooble) {
+    // Raw response, trimmed to 10 entries. The URL carries the key: never print it.
+    const response = await fetch(`${JOOBLE_BASE_URL}/${encodeURIComponent(joobleKey!)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        keywords: query.query,
+        location: query.city,
+        radius: "40",
+        page: 1,
+        ResultOnPage: 10,
+      }),
+    });
+    const file = "tests/fixtures/jooble/live-search.json";
+    writeFileSync(file, JSON.stringify(parseJoobleBody(await response.text()), null, 2) + "\n");
+    console.log(`saved ${file} (ids written as strings)`);
+  } else if (values["save-fixtures"]) {
     // Raw response, trimmed to 10 entries. Adzuna's URL carries the keys: never print it.
     const url = isAdzuna
       ? `${ADZUNA_BASE_URL}/1?${new URLSearchParams({

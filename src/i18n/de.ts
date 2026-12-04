@@ -217,6 +217,11 @@ export const de = {
         actions: "Aktionen",
       },
       applyType: { EXTERNAL_URL: "Link", EMAIL: "E-Mail", PORTAL: "Portal" },
+      groups: {
+        email: "Bewerbung direkt per E-Mail ({count})",
+        other: "Bewerbung über Portal oder Link ({count})",
+      },
+      applyEmail: "Bewerbung an",
       reasons: "Begründung",
       strengths: "Erfüllte Anforderungen",
       missing: "Fehlende Kenntnisse",

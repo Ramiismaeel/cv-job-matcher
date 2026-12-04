@@ -37,6 +37,7 @@ import {
 import { ScoreBadge } from "@/components/score-badge";
 import { fetchJson } from "@/lib/client/fetch-json";
 import { attributionFor } from "@/lib/jobs/attribution";
+import { appliesByEmail, groupByApplyRoute } from "@/lib/runs/apply-groups";
 import { formatKm, formatUsd } from "@/lib/format";
 import type { RunStatus } from "@/generated/prisma/enums";
 import type { MatchRow, RunResults as Results, RunStatusSnapshot } from "@/lib/runs/queries";
@@ -47,11 +48,14 @@ const r = t.run.results;
 
 function ApplyLink({ job }: { job: MatchRow["job"] }) {
   const label = r.applyType[job.applyType];
-  if (job.applyType === "EMAIL" && job.applyEmail) {
+  if (appliesByEmail(job)) {
     return (
-      <a href={`mailto:${job.applyEmail}`} className="inline-flex items-center gap-1 underline">
-        <Mail className="size-3.5" aria-hidden />
-        {label}
+      <a
+        href={`mailto:${job.applyEmail}`}
+        className="inline-flex max-w-60 items-start gap-1 break-all whitespace-normal underline"
+      >
+        <Mail className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+        {job.applyEmail}
       </a>
     );
   }
@@ -107,6 +111,16 @@ function MatchDetails({ match }: { match: MatchRow }) {
         <TagList label={r.blockers} items={match.hardBlockers} tone="bad" />
       </div>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-1 self-start text-sm">
+        {appliesByEmail(match.job) ? (
+          <>
+            <dt className="text-muted-foreground">{r.applyEmail}</dt>
+            <dd className="break-all">
+              <a href={`mailto:${match.job.applyEmail}`} className="underline">
+                {match.job.applyEmail}
+              </a>
+            </dd>
+          </>
+        ) : null}
         {match.subScores
           ? (Object.keys(r.subScores) as (keyof typeof r.subScores)[]).map((key) => (
               <Fragment key={key}>
@@ -161,6 +175,23 @@ function MatchTable({
         return next;
       }));
   const columns = 8;
+  // Direct e-mail applications first, then portals and links; each group keeps its order.
+  const groups = groupByApplyRoute(rows);
+  const sections =
+    groups.email.length > 0
+      ? [
+          {
+            key: "email",
+            title: format(r.groups.email, { count: groups.email.length }),
+            rows: groups.email,
+          },
+          {
+            key: "other",
+            title: format(r.groups.other, { count: groups.other.length }),
+            rows: groups.other,
+          },
+        ].filter((section) => section.rows.length > 0)
+      : [{ key: "other", title: null, rows }];
 
   return (
     <>
@@ -180,62 +211,77 @@ function MatchTable({
           </TableRow>
         </TableHeader>
         <TableBody>
-          {rows.map((match, index) => {
-            const expanded = open.has(match.id);
-            return (
-              <Fragment key={match.id}>
-                <TableRow>
-                  <TableCell className="text-muted-foreground tabular-nums">
-                    {numbered ? (match.position ?? index + 1) : ""}
-                  </TableCell>
-                  <TableCell className="max-w-72 font-medium whitespace-normal">
-                    {match.job.title}
-                    <SourceCredit source={match.job.source} />
-                    {extra && match.selected && !match.letter ? (
-                      <span className="mt-1 block text-xs font-normal text-amber-700">
-                        {t.letters.missing}
-                      </span>
-                    ) : null}
-                  </TableCell>
-                  <TableCell className="max-w-56 whitespace-normal">{match.job.company}</TableCell>
-                  <TableCell>{match.job.city}</TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {formatKm(match.distanceKm)}
-                  </TableCell>
-                  <TableCell>
-                    <ScoreBadge score={match.score} />
-                  </TableCell>
-                  <TableCell>
-                    <ApplyLink job={match.job} />
-                  </TableCell>
-                  <TableCell className="text-right whitespace-nowrap">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => toggle(match.id)}
-                      aria-expanded={expanded}
-                    >
-                      {expanded ? <ChevronDown aria-hidden /> : <ChevronRight aria-hidden />}
-                      {r.details}
-                    </Button>
-                    {action?.(match)}
+          {sections.map((section) => (
+            <Fragment key={section.key}>
+              {section.title ? (
+                <TableRow className="bg-muted/50 hover:bg-muted/50">
+                  <TableCell colSpan={columns} className="p-0">
+                    <div className="sticky left-0 w-[100cqw] px-2 py-1.5 text-xs font-medium text-muted-foreground">
+                      {section.title}
+                    </div>
                   </TableCell>
                 </TableRow>
-                {expanded ? (
-                  <TableRow className="bg-muted/30 hover:bg-muted/30">
-                    <TableCell colSpan={columns} className="p-0 whitespace-normal">
-                      {/* Pinned to the visible width so details and letter are readable
+              ) : null}
+              {section.rows.map((match, index) => {
+                const expanded = open.has(match.id);
+                return (
+                  <Fragment key={match.id}>
+                    <TableRow>
+                      <TableCell className="text-muted-foreground tabular-nums">
+                        {numbered ? (match.position ?? index + 1) : ""}
+                      </TableCell>
+                      <TableCell className="max-w-72 font-medium whitespace-normal">
+                        {match.job.title}
+                        <SourceCredit source={match.job.source} />
+                        {extra && match.selected && !match.letter ? (
+                          <span className="mt-1 block text-xs font-normal text-amber-700">
+                            {t.letters.missing}
+                          </span>
+                        ) : null}
+                      </TableCell>
+                      <TableCell className="max-w-56 whitespace-normal">
+                        {match.job.company}
+                      </TableCell>
+                      <TableCell>{match.job.city}</TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        {formatKm(match.distanceKm)}
+                      </TableCell>
+                      <TableCell>
+                        <ScoreBadge score={match.score} />
+                      </TableCell>
+                      <TableCell>
+                        <ApplyLink job={match.job} />
+                      </TableCell>
+                      <TableCell className="text-right whitespace-nowrap">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => toggle(match.id)}
+                          aria-expanded={expanded}
+                        >
+                          {expanded ? <ChevronDown aria-hidden /> : <ChevronRight aria-hidden />}
+                          {r.details}
+                        </Button>
+                        {action?.(match)}
+                      </TableCell>
+                    </TableRow>
+                    {expanded ? (
+                      <TableRow className="bg-muted/30 hover:bg-muted/30">
+                        <TableCell colSpan={columns} className="p-0 whitespace-normal">
+                          {/* Pinned to the visible width so details and letter are readable
                         without scrolling sideways when the table is wider than the screen. */}
-                      <div className="sticky left-0 w-[100cqw] space-y-4 p-2">
-                        <MatchDetails match={match} />
-                        {extra?.(match)}
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ) : null}
-              </Fragment>
-            );
-          })}
+                          <div className="sticky left-0 w-[100cqw] space-y-4 p-2">
+                            <MatchDetails match={match} />
+                            {extra?.(match)}
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ) : null}
+                  </Fragment>
+                );
+              })}
+            </Fragment>
+          ))}
         </TableBody>
       </Table>
     </>

@@ -32,6 +32,7 @@ enum JobSourceId {
   BA
   ARBEITNOW
   ADZUNA
+  JOOBLE
 }
 
 enum ApplyType {

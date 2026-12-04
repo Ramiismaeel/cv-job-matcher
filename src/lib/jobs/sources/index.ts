@@ -4,6 +4,7 @@ import type { JobSource, JobSourceId } from "../types";
 import { createAdzunaSource } from "./adzuna";
 import { createArbeitnowSource } from "./arbeitnow";
 import { createBaSource } from "./ba";
+import { createJoobleSource } from "./jooble";
 
 let sources: JobSource[] | undefined;
 
@@ -16,6 +17,7 @@ export function allSources(): JobSource[] {
     }),
     createArbeitnowSource({ enabled: env.SOURCE_ARBEITNOW_ENABLED }),
     createAdzunaSource({ appId: env.ADZUNA_APP_ID, appKey: env.ADZUNA_APP_KEY }),
+    createJoobleSource({ apiKey: env.JOOBLE_API_KEY }),
   ];
   return sources;
 }

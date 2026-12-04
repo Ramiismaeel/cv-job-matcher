@@ -15,7 +15,7 @@ Prisma 7 + Neon Postgres, Cloudflare R2, Anthropic Claude API, `@react-pdf/rende
 2. **Check**: the operator corrects the profile and sets job title, city, radius, number of
    applications and minimum match.
 3. **Search run** (resumable steps, driven by the open run page): Claude suggests 3–5 German
-   search terms → jobs from the Bundesagentur für Arbeit (plus Arbeitnow/Adzuna if enabled)
+   search terms → jobs from the Bundesagentur für Arbeit (plus Arbeitnow/Adzuna/Jooble if enabled)
    → keyword prefilter → full ads → Claude scores each job (0–100) → the best jobs above the
    minimum are selected → Claude writes an Anschreiben for each.
 4. **Review**: add or remove jobs, edit or regenerate letters, preview each letter as PDF.
@@ -82,6 +82,7 @@ are never printed).
 | `BA_SEARCH_API_VERSION` / `BA_DETAILS_API_VERSION`                       | no             | Bundesagentur API versions (default `v6` / `v4`)                                   |
 | `SOURCE_ARBEITNOW_ENABLED`                                               | no             | `true` adds Arbeitnow (see [Job sources](#job-sources))                            |
 | `ADZUNA_APP_ID`, `ADZUNA_APP_KEY`                                        | no             | Both set: adds Adzuna                                                              |
+| `JOOBLE_API_KEY`                                                         | no             | Set: adds Jooble (key registered for Germany)                                      |
 | `CRON_SECRET`                                                            | yes            | ≥ 16 random characters; protects the cleanup cron                                  |
 
 ## Operators (login)
@@ -171,11 +172,12 @@ letters, create the ZIP and download it. Then delete the test candidate (_Kandid
 
 ## Job sources
 
-| Source                                 | Setting                            | Notes                                                                                                                                                             |
-| -------------------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Bundesagentur für Arbeit               | always on                          | Public, unofficial API (`X-API-Key: jobboerse-jobsuche`): city + radius search, full ads with the apply route                                                     |
-| [Arbeitnow](https://www.arbeitnow.com) | `SOURCE_ARBEITNOW_ENABLED=true`    | Feed filtered by keyword and city name (no radius). Free API, but its terms ask commercial users to agree a fee: check before enabling. Jobs show "via Arbeitnow" |
-| [Adzuna](https://developer.adzuna.com) | `ADZUNA_APP_ID` + `ADZUNA_APP_KEY` | Free keys after registration. Only description snippets, so scores are less precise. Jobs show "Jobs by Adzuna"                                                   |
+| Source                                    | Setting                            | Notes                                                                                                                                                                                                                                                     |
+| ----------------------------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bundesagentur für Arbeit                  | always on                          | Public, unofficial API (`X-API-Key: jobboerse-jobsuche`): city + radius search, full ads with the apply route                                                                                                                                             |
+| [Arbeitnow](https://www.arbeitnow.com)    | `SOURCE_ARBEITNOW_ENABLED=true`    | Feed filtered by keyword and city name (no radius). Free API, but its terms ask commercial users to agree a fee: check before enabling. Jobs show "via Arbeitnow"                                                                                         |
+| [Adzuna](https://developer.adzuna.com)    | `ADZUNA_APP_ID` + `ADZUNA_APP_KEY` | Free keys after registration. Only description snippets, so scores are less precise. Jobs show "Jobs by Adzuna"                                                                                                                                           |
+| [Jooble](https://de.jooble.org/api/about) | `JOOBLE_API_KEY`                   | Free key per country (register on de.jooble.org for German jobs). Only snippets, no coordinates (no distance shown); radius rounded up to 4/8/16/26/40/80 km. Free plan: 100 requests a day, a run uses at most 2 per search term. Jobs show "via Jooble" |
 
 Indeed, StepStone and LinkedIn are not used (no scraping).
 
@@ -203,7 +205,7 @@ Indeed, StepStone and LinkedIn are not used (no scraping).
 | `pnpm probe:r2`                            | End-to-end check of the R2 credentials (presigned PUT/GET, delete)                                                                                |
 | `pnpm probe:anthropic`                     | Real CV extraction call with a synthetic CV; saves the response as a fixture                                                                      |
 | `pnpm smoke:ba`                            | Live Bundesagentur search + details (`--query "Koch" --city Kassel --radius 50`, `--save-fixtures`)                                               |
-| `pnpm smoke:sources`                       | Live Arbeitnow/Adzuna search (`--source adzuna --query "Koch" --city Göttingen`, `--save-fixtures`)                                               |
+| `pnpm smoke:sources`                       | Live Arbeitnow/Adzuna/Jooble search (`--source adzuna                                                                                             | jooble --query "Koch" --city Göttingen`, `--save-fixtures`) |
 | `pnpm simulate:run`                        | Full search pipeline on the CLI (real job sources + DB; fake Claude unless `--real-claude`; `--package` also builds the ZIP into the temp folder) |
 
 ## Troubleshooting

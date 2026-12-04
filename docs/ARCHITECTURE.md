@@ -12,7 +12,7 @@ Browser ──login──▶ proxy.ts (session cookie) ──▶ pages / Route H
    ├─ CV PDF ──presigned PUT──▶ R2 (cvs/{candidateId}/)│
    ├─ POST /api/candidates/[id]/extract ──────────────▶ Claude (CV → profile) ──▶ Postgres
    ├─ form → Server Action ──▶ SearchRun (QUEUED)
-   ├─ run page: poll GET /api/runs/[id], loop POST /api/runs/[id]/tick ──▶ engine ──▶ BA / Arbeitnow / Adzuna, Claude
+   ├─ run page: poll GET /api/runs/[id], loop POST /api/runs/[id]/tick ──▶ engine ──▶ BA / Arbeitnow / Adzuna / Jooble, Claude
    ├─ review: PATCH matches, PUT/POST letter, POST package
    └─ "Herunterladen" ──▶ 303 presigned GET ──▶ R2 (runs/{runId}/…zip)
 Vercel Cron (daily) ──Bearer CRON_SECRET──▶ GET /api/cron/cleanup
@@ -78,11 +78,12 @@ Adapters in `src/lib/jobs/sources/` implement `JobSource` (`types.ts`): `search`
 mapping of a source's raw shapes stays in its adapter and is covered by fixture tests.
 `cache.ts` stores jobs by `(source, sourceId)` and reuses rows younger than 24 h.
 
-| Source    | Enabled                            | Search                                  | Details                        | Apply route                    |
-| --------- | ---------------------------------- | --------------------------------------- | ------------------------------ | ------------------------------ |
-| BA        | always                             | `was`, `wo`, `umkreis` (v6)             | `jobdetails` (v4)              | e-mail, employer URL or portal |
-| Arbeitnow | `SOURCE_ARBEITNOW_ENABLED=true`    | feed pages filtered by keyword and city | in the feed (`hasFullDetails`) | Arbeitnow job page             |
-| Adzuna    | `ADZUNA_APP_ID` + `ADZUNA_APP_KEY` | `what`, `where`, `distance` (km)        | none (snippet only)            | Adzuna `redirect_url`          |
+| Source    | Enabled                            | Search                                                             | Details                        | Apply route                    |
+| --------- | ---------------------------------- | ------------------------------------------------------------------ | ------------------------------ | ------------------------------ |
+| BA        | always                             | `was`, `wo`, `umkreis` (v6)                                        | `jobdetails` (v4)              | e-mail, employer URL or portal |
+| Arbeitnow | `SOURCE_ARBEITNOW_ENABLED=true`    | feed pages filtered by keyword and city                            | in the feed (`hasFullDetails`) | Arbeitnow job page             |
+| Adzuna    | `ADZUNA_APP_ID` + `ADZUNA_APP_KEY` | `what`, `where`, `distance` (km)                                   | none (snippet only)            | Adzuna `redirect_url`          |
+| Jooble    | `JOOBLE_API_KEY`                   | POST `keywords`, `location`, `radius` (4–80 km steps), max 2 pages | none (snippet only)            | Jooble `link`                  |
 
 Credit lines for sources that ask for one are in `attribution.ts`.
 

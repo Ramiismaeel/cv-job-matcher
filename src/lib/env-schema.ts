@@ -74,6 +74,7 @@ export const envSchema = z.object({
   SOURCE_ARBEITNOW_ENABLED: z.stringbool().default(false),
   ADZUNA_APP_ID: optionalString,
   ADZUNA_APP_KEY: optionalString,
+  JOOBLE_API_KEY: optionalString,
 
   CRON_SECRET: z.string().min(16, "must be at least 16 characters"),
 });

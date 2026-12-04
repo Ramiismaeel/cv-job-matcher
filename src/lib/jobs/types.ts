@@ -3,7 +3,7 @@
  * these types inside its adapter file; nothing outside `sources/` knows a
  * source's raw format.
  */
-export type JobSourceId = "BA" | "ARBEITNOW" | "ADZUNA";
+export type JobSourceId = "BA" | "ARBEITNOW" | "ADZUNA" | "JOOBLE";
 export type ApplyType = "EXTERNAL_URL" | "EMAIL" | "PORTAL";
 
 export interface GeoPoint {

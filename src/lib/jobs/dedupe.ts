@@ -2,7 +2,12 @@ import { dedupeKey } from "@/lib/text";
 import type { JobSourceId, NormalizedJobSummary } from "./types";
 
 /** Lower = preferred when the same job appears in several sources (BA has the richest data). */
-const SOURCE_PRIORITY: Record<JobSourceId, number> = { BA: 0, ADZUNA: 1, ARBEITNOW: 2 };
+const SOURCE_PRIORITY: Record<JobSourceId, number> = {
+  BA: 0,
+  ADZUNA: 1,
+  ARBEITNOW: 2,
+  JOOBLE: 3,
+};
 
 export function jobDedupeKey(
   job: Pick<NormalizedJobSummary, "company" | "title" | "city">,
