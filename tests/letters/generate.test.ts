@@ -61,15 +61,17 @@ describe("inventedNumbers", () => {
 describe("letterBodySchema", () => {
   const schema = letterBodySchema("Profil 2020 40");
 
-  it("accepts 250–350 words in 3–5 paragraphs", () => {
-    expect(schema.safeParse({ paragraphs: body(75) }).success).toBe(true);
+  it("accepts about 150–240 words (one page) in 3–4 paragraphs", () => {
+    expect(schema.safeParse({ paragraphs: body(50) }).success).toBe(true);
+    expect(schema.safeParse({ paragraphs: body(60) }).success).toBe(true);
   });
 
   it("rejects too short or too long letters with the word count", () => {
-    const short = schema.safeParse({ paragraphs: body(40) });
+    const short = schema.safeParse({ paragraphs: body(30) });
     expect(short.success).toBe(false);
-    expect(short.error?.issues[0]?.message).toContain("160 Wörter");
-    expect(schema.safeParse({ paragraphs: body(110) }).success).toBe(false);
+    expect(short.error?.issues[0]?.message).toContain("120 Wörter");
+    // 260 words no longer fit on one A4 page.
+    expect(schema.safeParse({ paragraphs: body(65) }).success).toBe(false);
   });
 
   it("rejects clichés, salutations inside the body and invented numbers", () => {
@@ -78,15 +80,15 @@ describe("letterBodySchema", () => {
       "Sehr geehrte Frau Schmidt, ",
       "In 17 Projekten habe ich gearbeitet. ",
     ]) {
-      expect(schema.safeParse({ paragraphs: body(72, extra) }).success, extra).toBe(false);
+      expect(schema.safeParse({ paragraphs: body(48, extra) }).success, extra).toBe(false);
     }
   });
 });
 
 describe("generateLetter", () => {
   it("retries a letter that breaks the rules, then fills subject, salutation and signature in code", async () => {
-    const bad = { paragraphs: body(72, "Hiermit bewerbe ich mich bei Ihnen. ") };
-    const good = { paragraphs: body(72, "ich habe in 12 Monaten ") };
+    const bad = { paragraphs: body(48, "Hiermit bewerbe ich mich bei Ihnen. ") };
+    const good = { paragraphs: body(48, "ich habe in 12 Monaten ") };
     const { client, requests } = fakeClient([
       message({ text: JSON.stringify(bad) }),
       message({ text: JSON.stringify(good) }),
