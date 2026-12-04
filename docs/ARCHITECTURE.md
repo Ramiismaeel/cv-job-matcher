@@ -90,7 +90,20 @@ Credit lines for sources that ask for one are in `attribution.ts`.
 
 `src/lib/llm/structured.ts` makes every call: structured JSON output from a Zod schema, Zod
 validation, one retry with the validation errors, usage → cost (`pricing.ts`) → `LlmUsage` row
-and atomic `SearchRun.costUsd` increment. Per-purpose model settings are in `models.ts`.
+and atomic `SearchRun.costUsd` increment.
+
+The app talks to the model only through the provider-neutral `LlmClient` interface
+(`src/lib/llm/types.ts`): neutral system blocks (`cacheable` marks the stable prefix),
+messages with text and PDF parts, and `generateJson` / `classifyError`. The Anthropic SDK is
+used only in `src/lib/llm/providers/` (`anthropic.ts` maps requests and responses,
+`anthropic-tuning.ts` holds the per-purpose thinking/effort rules), and `src/lib/llm/client.ts`
+is the one place that picks the provider.
+
+To switch providers: write an `LlmClient` in `providers/`, return it from `client.ts`, add the
+models to `pricing.ts` (unknown models are priced at the most expensive card), and update the
+`ANTHROPIC_API_KEY` / `CLAUDE_MODEL_*` env variables and the `claude*` error texts in `de.ts`.
+CV extraction sends the PDF itself: a provider that cannot read PDFs needs text extraction
+first.
 
 ## Data retention (spec §11)
 

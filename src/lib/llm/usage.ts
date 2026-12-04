@@ -2,7 +2,7 @@ import "server-only";
 import { db } from "@/lib/db";
 import type { UsageEvent } from "./structured";
 
-/** Persist one Claude response's usage and add its cost to the run total (atomic increment). */
+/** Persist one LLM response's usage and add its cost to the run total (atomic increment). */
 export function usageRecorder(target: { runId?: string; candidateId?: string }) {
   return async (event: UsageEvent): Promise<void> => {
     await db.$transaction([

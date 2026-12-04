@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { CandidateProfile } from "@/lib/cv/profile-schema";
-import type { MessagesClient } from "@/lib/llm/client";
+import type { LlmClient } from "@/lib/llm/client";
 import { callStructured, type UsageEvent } from "@/lib/llm/structured";
 import { profileForPrompt } from "@/lib/matching/profile-prompt";
 import {
@@ -145,7 +145,7 @@ export function letterUserMessage(
 }
 
 export async function generateLetter(params: {
-  client: MessagesClient;
+  client: LlmClient;
   model: string;
   profile: CandidateProfile;
   candidateName: string;
@@ -161,7 +161,7 @@ export async function generateLetter(params: {
     model: params.model,
     purpose: "LETTER",
     schema,
-    system: [{ type: "text", text: LETTER_SYSTEM }],
+    system: [{ text: LETTER_SYSTEM }],
     messages: [
       {
         role: "user",

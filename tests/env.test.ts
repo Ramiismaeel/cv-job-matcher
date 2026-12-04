@@ -67,4 +67,11 @@ describe("parseEnv", () => {
       }),
     ).toThrowError(/unique/);
   });
+
+  it("accepts password hashes written with escaped dollar signs", () => {
+    const hash = JSON.parse(base.AUTH_USERS ?? "[]")[0].passwordHash as string;
+    const escaped = `[{"username":"admin","passwordHash":"${hash.replaceAll("$", "\\$")}"}]`;
+    const env = parseEnv({ ...base, AUTH_USERS: escaped });
+    expect(env.AUTH_USERS[0]?.passwordHash).toBe(hash);
+  });
 });

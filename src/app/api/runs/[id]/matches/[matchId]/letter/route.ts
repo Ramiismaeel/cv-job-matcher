@@ -3,11 +3,11 @@ import { env } from "@/env";
 import { apiHandler, HttpError } from "@/lib/api";
 import { db } from "@/lib/db";
 import { updateLetter, writeLetterForMatch } from "@/lib/letters/service";
-import { anthropicForRunner } from "@/lib/llm/client";
-import { classifyClaudeError } from "@/lib/runs/runner";
+import { llmClientForRunner } from "@/lib/llm/client";
+import { fatalLlmMessage } from "@/lib/runs/runner";
 import { format, t } from "@/i18n";
 
-/** Regenerating a letter calls Claude (with thinking) inside the request. */
+/** Regenerating a letter calls the LLM (Claude: with thinking) inside the request. */
 export const maxDuration = 60;
 
 type Ctx = RouteContext<"/api/runs/[id]/matches/[matchId]/letter">;
@@ -41,7 +41,7 @@ export const POST = apiHandler<Ctx>("letter_regenerate", async (_request, ctx) =
   if (!match) throw new HttpError(404, t.run.errors.notFound);
   try {
     const content = await writeLetterForMatch({
-      client: anthropicForRunner(),
+      client: llmClientForRunner(),
       model: env.CLAUDE_MODEL_WRITER,
       runId: id,
       matchId,
@@ -49,7 +49,7 @@ export const POST = apiHandler<Ctx>("letter_regenerate", async (_request, ctx) =
     return NextResponse.json({ content, editedByUser: false });
   } catch (error) {
     if (error instanceof HttpError) throw error;
-    const fatal = classifyClaudeError(error);
+    const fatal = fatalLlmMessage(error);
     throw new HttpError(502, fatal ?? t.letters.errors.failed);
   }
 });

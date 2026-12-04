@@ -22,7 +22,10 @@ const authUsers = z
   .string()
   .transform((value, ctx) => {
     try {
-      return JSON.parse(value) as unknown;
+      // Hashes are written as `\$2b\$12\$…` in .env: Next.js expands `$name` there and
+      // would mangle a bare hash, while Node's --env-file and dotenv keep the backslashes.
+      // `\$` is never valid JSON, so unescaping it here gives every loader the same value.
+      return JSON.parse(value.replaceAll("\\$", "$")) as unknown;
     } catch {
       ctx.addIssue({ code: "custom", message: "must be valid JSON" });
       return z.NEVER;

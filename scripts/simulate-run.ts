@@ -13,13 +13,13 @@ import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import type Anthropic from "@anthropic-ai/sdk";
 import { PIPELINE } from "@config/pipeline";
 import { env } from "@/env";
 import { emptyProfile, type CandidateProfile } from "@/lib/cv/profile-schema";
 import { db } from "@/lib/db";
 import { enabledSources } from "@/lib/jobs/sources";
-import { anthropicForRunner, type MessagesClient } from "@/lib/llm/client";
+import { llmClientForRunner, type LlmClient } from "@/lib/llm/client";
+import type { JsonRequest, JsonResponse } from "@/lib/llm/types";
 import { requestPackaging } from "@/lib/package/service";
 import { createEngine } from "@/lib/runs/engine";
 import { isActive } from "@/lib/runs/progress";
@@ -78,38 +78,35 @@ const profile: CandidateProfile = {
   summary: "Frontend-Entwickler mit vier Jahren Erfahrung in React und TypeScript.",
 };
 
-/** Deterministic stand-in for Claude: answers expansion and scoring requests. */
-function fakeClaude(): MessagesClient {
-  const reply = (text: string, input: number, output: number) =>
-    ({
-      id: "msg_fake",
-      type: "message",
-      role: "assistant",
-      model: "fake",
-      content: [{ type: "text", text, citations: null }],
-      stop_reason: "end_turn",
-      stop_sequence: null,
-      usage: {
-        input_tokens: input,
-        output_tokens: output,
-        cache_read_input_tokens: 0,
-        cache_creation_input_tokens: 0,
-      },
-    }) as unknown as Anthropic.Message;
+/** Deterministic stand-in for the LLM: answers expansion, scoring and letter requests. */
+function fakeClaude(): LlmClient {
+  const reply = (text: string, input: number, output: number): JsonResponse => ({
+    text,
+    stopReason: "complete",
+    usage: { inputTokens: input, outputTokens: output, cacheReadTokens: 0, cacheWriteTokens: 0 },
+  });
 
-  const create = async (params: Anthropic.MessageCreateParamsNonStreaming) => {
-    const system = (params.system as Anthropic.TextBlockParam[]).map((b) => b.text).join("\n");
-    const user = String(params.messages[0]?.content ?? "");
+  const generateJson = async (request: JsonRequest): Promise<JsonResponse> => {
+    const system = request.system.map((b) => b.text).join("\n");
+    const user = String(request.messages[0]?.content ?? "");
     if (system.includes("search queries")) {
       const queries = ["Softwareentwickler", "Webentwickler", "Informatiker"];
       return reply(JSON.stringify({ queries }), 600, 40);
     }
     if (system.includes("Anschreiben")) {
       const company = user.match(/Firma: (.*)/)?.[1] ?? "Ihr Unternehmen";
-      const sentence = `Simulierter Absatz für ${company} mit Bezug auf React und TypeScript aus dem Profil.`;
-      const paragraph = Array.from({ length: 5 }, () => sentence).join(" ");
+      // About 180 words in total (the letter check accepts 150–240), whatever the company name.
+      const sentence = "Simulierter Absatz mit Bezug auf React und TypeScript aus dem Profil.";
+      const paragraph = Array.from({ length: 4 }, () => sentence).join(" ");
       return reply(
-        JSON.stringify({ paragraphs: [paragraph, paragraph, paragraph, paragraph] }),
+        JSON.stringify({
+          paragraphs: [
+            `Simulierter Brief an ${company}. ${paragraph}`,
+            paragraph,
+            paragraph,
+            paragraph,
+          ],
+        }),
         3000,
         900,
       );
@@ -137,12 +134,12 @@ function fakeClaude(): MessagesClient {
     });
     return reply(JSON.stringify({ results }), 1500 + 900 * postings.length, 180 * postings.length);
   };
-  return { messages: { create } } as unknown as MessagesClient;
+  return { generateJson, classifyError: () => undefined };
 }
 
 async function main(): Promise<void> {
   const realClaude = values["real-claude"];
-  const client = realClaude ? anthropicForRunner() : fakeClaude();
+  const client = realClaude ? llmClientForRunner() : fakeClaude();
   const candidate = await db.candidate.create({
     data: { fullName: profile.fullName, city: values.city, profile, extractedAt: new Date() },
   });

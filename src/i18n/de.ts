@@ -231,6 +231,7 @@ export const de = {
       add: "Hinzufügen",
       remove: "Entfernen",
       details: "Details",
+      scrollHint: "Tabelle seitlich wischen, um alle Spalten zu sehen.",
       openAd: "Anzeige öffnen",
       via: "via {source}",
     },

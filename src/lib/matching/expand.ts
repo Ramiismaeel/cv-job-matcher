@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { PIPELINE } from "@config/pipeline";
 import type { CandidateProfile } from "@/lib/cv/profile-schema";
-import type { MessagesClient } from "@/lib/llm/client";
+import type { LlmClient } from "@/lib/llm/client";
 import { callStructured, type UsageEvent } from "@/lib/llm/structured";
 import { normalizeText } from "@/lib/text";
 import { profileForPrompt } from "./profile-prompt";
@@ -45,7 +45,7 @@ export function mergeQueries(desiredJob: string, queries: readonly string[]): st
 }
 
 export async function expandQueries(params: {
-  client: MessagesClient;
+  client: LlmClient;
   model: string;
   desiredJob: string;
   profile: CandidateProfile;
@@ -56,7 +56,7 @@ export async function expandQueries(params: {
     model: params.model,
     purpose: "QUERY_EXPAND",
     schema: expansionSchema,
-    system: [{ type: "text", text: QUERY_EXPANSION_SYSTEM }],
+    system: [{ text: QUERY_EXPANSION_SYSTEM }],
     messages: [
       {
         role: "user",

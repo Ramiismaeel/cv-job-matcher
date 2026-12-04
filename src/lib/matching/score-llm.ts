@@ -1,8 +1,8 @@
-import type Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import type { CandidateProfile } from "@/lib/cv/profile-schema";
-import type { MessagesClient } from "@/lib/llm/client";
+import type { LlmClient } from "@/lib/llm/client";
 import { callStructured, type UsageEvent } from "@/lib/llm/structured";
+import type { LlmSystemBlock } from "@/lib/llm/types";
 import { profileForPrompt } from "./profile-prompt";
 import { computeFinalScore, type SubScores } from "./score";
 
@@ -81,16 +81,12 @@ export interface JobScore {
  * Cacheable system prefix: instructions, then the profile, with the cache
  * breakpoint on the profile so every batch of a run reuses it.
  */
-export function scoringSystem(
-  profile: CandidateProfile,
-  desiredJob: string,
-): Anthropic.TextBlockParam[] {
+export function scoringSystem(profile: CandidateProfile, desiredJob: string): LlmSystemBlock[] {
   return [
-    { type: "text", text: SCORING_INSTRUCTIONS },
+    { text: SCORING_INSTRUCTIONS },
     {
-      type: "text",
       text: `<candidate_profile>\n${profileForPrompt(profile, desiredJob)}\n</candidate_profile>`,
-      cache_control: { type: "ephemeral" },
+      cacheable: true,
     },
   ];
 }
@@ -115,7 +111,7 @@ export function scoringUserMessage(jobs: readonly ScoringJobInput[], maxChars: n
 
 /** Score one batch. Jobs missing from the answer are returned in `missing`. */
 export async function scoreJobBatch(params: {
-  client: MessagesClient;
+  client: LlmClient;
   model: string;
   profile: CandidateProfile;
   desiredJob: string;

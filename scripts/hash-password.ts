@@ -38,7 +38,9 @@ async function main(): Promise<void> {
   }
   const hash = await bcrypt.hash(password, COST);
   console.log(hash);
-  console.log(`\nAUTH_USERS=[{"username":"admin","passwordHash":"${hash}"}]`);
+  // `$` escaped for .env files: Next.js would otherwise expand `$…` inside the hash.
+  const escaped = hash.replaceAll("$", "\\$");
+  console.log(`\nAUTH_USERS=[{"username":"admin","passwordHash":"${escaped}"}]`);
 }
 
 main().catch((error: unknown) => {

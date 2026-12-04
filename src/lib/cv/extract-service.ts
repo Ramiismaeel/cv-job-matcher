@@ -2,7 +2,7 @@ import "server-only";
 import { env } from "@/env";
 import { HttpError } from "@/lib/http-error";
 import { applyExtractedProfile, getCandidate } from "@/lib/candidates/service";
-import { anthropic } from "@/lib/llm/client";
+import { llmClient } from "@/lib/llm/client";
 import { LlmOutputError } from "@/lib/llm/structured";
 import { usageRecorder } from "@/lib/llm/usage";
 import { logger } from "@/lib/logger";
@@ -13,7 +13,7 @@ import type { CandidateProfile } from "./profile-schema";
 
 /**
  * Verifies the uploaded CV (magic bytes, size) and extracts the profile with
- * Claude. Idempotent: an already extracted candidate returns its profile.
+ * the LLM. Idempotent: an already extracted candidate returns its profile.
  */
 export async function extractCandidateProfile(candidateId: string): Promise<CandidateProfile> {
   const candidate = await getCandidate(candidateId);
@@ -39,7 +39,7 @@ export async function extractCandidateProfile(candidateId: string): Promise<Cand
 
   try {
     const { profile, costUsd } = await extractProfileFromPdf({
-      client: anthropic(),
+      client: llmClient(),
       model: env.CLAUDE_MODEL_FAST,
       pdf,
       onUsage: usageRecorder({ candidateId }),

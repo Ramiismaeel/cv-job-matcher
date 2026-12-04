@@ -1,6 +1,5 @@
 import type Anthropic from "@anthropic-ai/sdk";
-
-export type LlmPurpose = "CV_EXTRACT" | "QUERY_EXPAND" | "SCORE" | "LETTER";
+import type { LlmPurpose } from "../types";
 
 type RequestTuning = Pick<Anthropic.MessageCreateParamsNonStreaming, "thinking" | "output_config">;
 

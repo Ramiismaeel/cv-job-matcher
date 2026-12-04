@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { tuningFor } from "@/lib/llm/models";
+import { tuningFor } from "@/lib/llm/providers/anthropic-tuning";
 
 describe("tuningFor", () => {
   it("turns thinking off on Haiku for mechanical tasks", () => {

@@ -5,10 +5,10 @@
  * Uses a synthetic CV (no real personal data) so the saved fixture is safe to commit.
  */
 import { writeFileSync } from "node:fs";
+import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { env } from "@/env";
-import { anthropic } from "@/lib/llm/client";
-import { tuningFor } from "@/lib/llm/models";
+import { tuningFor } from "@/lib/llm/providers/anthropic-tuning";
 import { computeCostUsd } from "@/lib/llm/pricing";
 import { CV_EXTRACTION_SYSTEM } from "@/lib/cv/extract";
 import { profileSchema } from "@/lib/cv/profile-schema";
@@ -36,7 +36,9 @@ async function main(): Promise<void> {
   const model = env.CLAUDE_MODEL_FAST;
   const { type, schema } = zodOutputFormat(profileSchema);
   const tuning = tuningFor(model, "CV_EXTRACT");
-  const response = await anthropic().messages.create({
+  // Talks to the SDK directly (not through LlmClient): this probe checks the raw API.
+  const anthropic = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
+  const response = await anthropic.messages.create({
     model,
     max_tokens: 8000,
     system: [{ type: "text", text: CV_EXTRACTION_SYSTEM }],

@@ -3,7 +3,7 @@ import { runParamsSchema, type RunParams } from "@/lib/candidates/search-form";
 import { readProfile, type CandidateProfile } from "@/lib/cv/profile-schema";
 import { db } from "@/lib/db";
 import type { JobSource } from "@/lib/jobs/types";
-import type { MessagesClient } from "@/lib/llm/client";
+import type { LlmClient } from "@/lib/llm/client";
 import { FatalRunError } from "../engine";
 
 /** Object storage for generated files (R2 in the app, a folder in scripts). */
@@ -14,7 +14,7 @@ export interface FileStorage {
 
 /** What the step handlers need from the outside world (injected for tests and swaps). */
 export interface StepDeps {
-  client: MessagesClient;
+  client: LlmClient;
   fastModel: string;
   writerModel: string;
   sources: () => JobSource[];

@@ -1,9 +1,9 @@
 import "server-only";
-import Anthropic from "@anthropic-ai/sdk";
 import { PIPELINE } from "@config/pipeline";
 import { env } from "@/env";
 import { enabledSources } from "@/lib/jobs/sources";
-import { anthropicForRunner } from "@/lib/llm/client";
+import { llmClientForRunner, type LlmClient } from "@/lib/llm/client";
+import type { LlmFatalKind } from "@/lib/llm/types";
 import { deleteObjects, putObject } from "@/lib/r2";
 import { logger } from "@/lib/logger";
 import { format, t } from "@/i18n";
@@ -18,7 +18,7 @@ export function getRunner(): JobRunner {
   runner ??= createEngine({
     store: prismaRunStore,
     steps: createSteps({
-      client: anthropicForRunner(),
+      client: llmClientForRunner(),
       fastModel: env.CLAUDE_MODEL_FAST,
       writerModel: env.CLAUDE_MODEL_WRITER,
       sources: enabledSources,
@@ -34,7 +34,7 @@ export function getRunner(): JobRunner {
     maxCostUsd: env.MAX_COST_PER_RUN_USD,
     maxConsecutiveErrors: PIPELINE.maxConsecutiveErrors,
     retryDelaysMs: PIPELINE.retryDelaysMs,
-    classifyFatal: classifyClaudeError,
+    classifyFatal: (error) => fatalLlmMessage(error),
     fallbackOnFailure: { PACKAGING: { status: "REVIEW", message: t.package.errors.failed } },
     messages: {
       costLimit: (limit) => format(t.run.errors.costLimit, { limit: limit.toFixed(2) }),
@@ -51,15 +51,18 @@ export function getRunner(): JobRunner {
   return runner;
 }
 
-/** Claude errors that a retry cannot fix: configuration or account problems. */
-export function classifyClaudeError(error: unknown): string | undefined {
-  if (error instanceof Anthropic.AuthenticationError) return t.run.errors.claudeAuth;
-  if (error instanceof Anthropic.PermissionDeniedError) return t.run.errors.claudeAuth;
-  if (error instanceof Anthropic.NotFoundError) return t.run.errors.claudeModel;
-  if (error instanceof Anthropic.BadRequestError) {
-    return /credit balance/i.test(error.message)
-      ? t.run.errors.claudeCredit
-      : t.run.errors.claudeRequest;
-  }
-  return undefined;
+const FATAL_MESSAGES: Record<LlmFatalKind, string> = {
+  auth: t.run.errors.claudeAuth,
+  model: t.run.errors.claudeModel,
+  credit: t.run.errors.claudeCredit,
+  request: t.run.errors.claudeRequest,
+};
+
+/** Message for an LLM error that a retry cannot fix (configuration or account problems). */
+export function fatalLlmMessage(
+  error: unknown,
+  client: LlmClient = llmClientForRunner(),
+): string | undefined {
+  const kind = client.classifyError(error);
+  return kind ? FATAL_MESSAGES[kind] : undefined;
 }

@@ -98,8 +98,10 @@ back to back. Closing the page pauses the run.
 All go through `src/lib/llm/structured.ts`: structured JSON output from a Zod schema, Zod
 validation, one retry with the validation errors, usage → cost (`pricing.ts`) → `LlmUsage` row
 and atomic `SearchRun.costUsd` increment (checked against `MAX_COST_PER_RUN_USD`).
-Per-purpose model/thinking/effort rules are in `models.ts`; an in-process limiter caps
-concurrency. Prompts treat CV/job text as data inside delimiter tags (delimiters stripped from
+Code outside `src/lib/llm/providers/` uses only the provider-neutral `LlmClient` and types
+from `llm/types.ts` — never import `@anthropic-ai/sdk` elsewhere. `llm/client.ts` picks the
+provider; Claude's per-purpose model/thinking/effort rules are in
+`providers/anthropic-tuning.ts`. An in-process limiter caps concurrency. Prompts treat CV/job text as data inside delimiter tags (delimiters stripped from
 input), and contact data is never sent in scoring/letter prompts. Letters: Claude writes only
 the paragraphs; subject, salutation, closing are built in code (`letters/content.ts`), and
 content checks (`letters/generate.ts`) trigger the retry.

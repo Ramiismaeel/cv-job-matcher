@@ -4,7 +4,7 @@ import { runParamsSchema } from "@/lib/candidates/search-form";
 import { readProfile } from "@/lib/cv/profile-schema";
 import { db } from "@/lib/db";
 import { HttpError } from "@/lib/http-error";
-import type { MessagesClient } from "@/lib/llm/client";
+import type { LlmClient } from "@/lib/llm/client";
 import { usageRecorder } from "@/lib/llm/usage";
 import { t } from "@/i18n";
 import { letterEditSchema, readLetter, type LetterContent } from "./content";
@@ -12,7 +12,7 @@ import { generateLetter } from "./generate";
 
 /** Generate (or regenerate) the Anschreiben of one match and store it. */
 export async function writeLetterForMatch(params: {
-  client: MessagesClient;
+  client: LlmClient;
   model: string;
   runId: string;
   matchId: string;

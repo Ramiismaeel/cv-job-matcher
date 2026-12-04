@@ -163,74 +163,82 @@ function MatchTable({
   const columns = 8;
 
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead className="w-10">{numbered ? r.columns.position : ""}</TableHead>
-          <TableHead>{r.columns.title}</TableHead>
-          <TableHead>{r.columns.company}</TableHead>
-          <TableHead>{r.columns.city}</TableHead>
-          <TableHead className="text-right">{r.columns.distance}</TableHead>
-          <TableHead>{r.columns.score}</TableHead>
-          <TableHead>{r.columns.apply}</TableHead>
-          <TableHead className="text-right">{r.columns.actions}</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {rows.map((match, index) => {
-          const expanded = open.has(match.id);
-          return (
-            <Fragment key={match.id}>
-              <TableRow>
-                <TableCell className="text-muted-foreground tabular-nums">
-                  {numbered ? (match.position ?? index + 1) : ""}
-                </TableCell>
-                <TableCell className="max-w-72 font-medium whitespace-normal">
-                  {match.job.title}
-                  <SourceCredit source={match.job.source} />
-                  {extra && match.selected && !match.letter ? (
-                    <span className="mt-1 block text-xs font-normal text-amber-700">
-                      {t.letters.missing}
-                    </span>
-                  ) : null}
-                </TableCell>
-                <TableCell className="max-w-56 whitespace-normal">{match.job.company}</TableCell>
-                <TableCell>{match.job.city}</TableCell>
-                <TableCell className="text-right tabular-nums">
-                  {formatKm(match.distanceKm)}
-                </TableCell>
-                <TableCell>
-                  <ScoreBadge score={match.score} />
-                </TableCell>
-                <TableCell>
-                  <ApplyLink job={match.job} />
-                </TableCell>
-                <TableCell className="text-right whitespace-nowrap">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => toggle(match.id)}
-                    aria-expanded={expanded}
-                  >
-                    {expanded ? <ChevronDown aria-hidden /> : <ChevronRight aria-hidden />}
-                    {r.details}
-                  </Button>
-                  {action?.(match)}
-                </TableCell>
-              </TableRow>
-              {expanded ? (
-                <TableRow className="bg-muted/30 hover:bg-muted/30">
-                  <TableCell colSpan={columns} className="space-y-4 whitespace-normal">
-                    <MatchDetails match={match} />
-                    {extra?.(match)}
+    <>
+      <p className="text-xs text-muted-foreground sm:hidden">{r.scrollHint}</p>
+      {/* A minimum width keeps the columns readable: on a phone the table scrolls sideways. */}
+      <Table className="min-w-3xl">
+        <TableHeader>
+          <TableRow>
+            <TableHead className="w-10">{numbered ? r.columns.position : ""}</TableHead>
+            <TableHead>{r.columns.title}</TableHead>
+            <TableHead>{r.columns.company}</TableHead>
+            <TableHead>{r.columns.city}</TableHead>
+            <TableHead className="text-right">{r.columns.distance}</TableHead>
+            <TableHead>{r.columns.score}</TableHead>
+            <TableHead>{r.columns.apply}</TableHead>
+            <TableHead className="text-right">{r.columns.actions}</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map((match, index) => {
+            const expanded = open.has(match.id);
+            return (
+              <Fragment key={match.id}>
+                <TableRow>
+                  <TableCell className="text-muted-foreground tabular-nums">
+                    {numbered ? (match.position ?? index + 1) : ""}
+                  </TableCell>
+                  <TableCell className="max-w-72 font-medium whitespace-normal">
+                    {match.job.title}
+                    <SourceCredit source={match.job.source} />
+                    {extra && match.selected && !match.letter ? (
+                      <span className="mt-1 block text-xs font-normal text-amber-700">
+                        {t.letters.missing}
+                      </span>
+                    ) : null}
+                  </TableCell>
+                  <TableCell className="max-w-56 whitespace-normal">{match.job.company}</TableCell>
+                  <TableCell>{match.job.city}</TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {formatKm(match.distanceKm)}
+                  </TableCell>
+                  <TableCell>
+                    <ScoreBadge score={match.score} />
+                  </TableCell>
+                  <TableCell>
+                    <ApplyLink job={match.job} />
+                  </TableCell>
+                  <TableCell className="text-right whitespace-nowrap">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => toggle(match.id)}
+                      aria-expanded={expanded}
+                    >
+                      {expanded ? <ChevronDown aria-hidden /> : <ChevronRight aria-hidden />}
+                      {r.details}
+                    </Button>
+                    {action?.(match)}
                   </TableCell>
                 </TableRow>
-              ) : null}
-            </Fragment>
-          );
-        })}
-      </TableBody>
-    </Table>
+                {expanded ? (
+                  <TableRow className="bg-muted/30 hover:bg-muted/30">
+                    <TableCell colSpan={columns} className="p-0 whitespace-normal">
+                      {/* Pinned to the visible width so details and letter are readable
+                        without scrolling sideways when the table is wider than the screen. */}
+                      <div className="sticky left-0 w-[100cqw] space-y-4 p-2">
+                        <MatchDetails match={match} />
+                        {extra?.(match)}
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ) : null}
+              </Fragment>
+            );
+          })}
+        </TableBody>
+      </Table>
+    </>
   );
 }
 
@@ -301,7 +309,7 @@ function PackageActions({
   if (status !== "REVIEW") return null;
   const blocked = missingLetters > 0 || selectedCount === 0;
   return (
-    <div className="flex flex-col items-end gap-1">
+    <div className="flex flex-col items-start gap-1 sm:items-end">
       <Button disabled={blocked || change.isPending} onClick={() => change.mutate("package")}>
         {change.isPending ? (
           <Loader2 className="animate-spin" aria-hidden />
@@ -388,7 +396,8 @@ export function RunResults({ runId, status }: { runId: string; status: RunStatus
   return (
     <div className="space-y-6">
       <Card className="gap-4">
-        <CardHeader>
+        {/* On phones the package buttons go below the title instead of squeezing it. */}
+        <CardHeader className="max-sm:grid-cols-1">
           <CardTitle>{r.title}</CardTitle>
           <CardDescription className="tabular-nums">
             {format(r.summary, {
@@ -397,7 +406,7 @@ export function RunResults({ runId, status }: { runId: string; status: RunStatus
               cost: formatUsd(data.costUsd),
             })}
           </CardDescription>
-          <CardAction>
+          <CardAction className="max-sm:col-start-1 max-sm:row-span-1 max-sm:row-start-3 max-sm:mt-2 max-sm:justify-self-stretch">
             <PackageActions
               runId={runId}
               status={status}

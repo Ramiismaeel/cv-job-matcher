@@ -29,7 +29,7 @@ const l = t.letters;
 
 function LetterPreview({ letter }: { letter: LetterContent }) {
   return (
-    <article className="max-w-3xl space-y-3 rounded-md border bg-background p-6 text-sm leading-relaxed shadow-xs">
+    <article className="max-w-3xl space-y-3 rounded-md border bg-background p-4 text-sm leading-relaxed shadow-xs sm:p-6">
       <p className="font-semibold">{letter.subject}</p>
       <p>{letter.salutation}</p>
       {letter.paragraphs.map((p, i) => (

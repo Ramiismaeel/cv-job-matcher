@@ -1,6 +1,6 @@
-import type Anthropic from "@anthropic-ai/sdk";
-import type { MessagesClient } from "@/lib/llm/client";
+import type { LlmClient } from "@/lib/llm/client";
 import { callStructured, type UsageEvent } from "@/lib/llm/structured";
+import type { LlmMessage } from "@/lib/llm/types";
 import { profileSchema, type CandidateProfile } from "./profile-schema";
 
 export const CV_EXTRACTION_SYSTEM = `You are an expert German recruiter who turns CVs (Lebensläufe) into structured profiles.
@@ -21,17 +21,13 @@ Rules:
 - Keep the original spelling of names, companies and institutions.`;
 
 /** Build the user turn: the PDF wrapped in clear delimiters. */
-export function cvExtractionMessages(pdfBase64: string): Anthropic.MessageParam[] {
+export function cvExtractionMessages(pdfBase64: string): LlmMessage[] {
   return [
     {
       role: "user",
       content: [
         { type: "text", text: "<cv_document>" },
-        {
-          type: "document",
-          source: { type: "base64", media_type: "application/pdf", data: pdfBase64 },
-          title: "Lebenslauf",
-        },
+        { type: "pdf", data: pdfBase64, title: "Lebenslauf" },
         { type: "text", text: "</cv_document>" },
         {
           type: "text",
@@ -43,7 +39,7 @@ export function cvExtractionMessages(pdfBase64: string): Anthropic.MessageParam[
 }
 
 export async function extractProfileFromPdf(params: {
-  client: MessagesClient;
+  client: LlmClient;
   model: string;
   pdf: Uint8Array;
   onUsage: (event: UsageEvent) => Promise<void>;
@@ -54,7 +50,7 @@ export async function extractProfileFromPdf(params: {
     model: params.model,
     purpose: "CV_EXTRACT",
     schema: profileSchema,
-    system: [{ type: "text", text: CV_EXTRACTION_SYSTEM }],
+    system: [{ text: CV_EXTRACTION_SYSTEM }],
     messages: cvExtractionMessages(pdfBase64),
     maxTokens: 8000,
     onUsage: params.onUsage,

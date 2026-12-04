@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { callStructured, LlmOutputError } from "@/lib/llm/structured";
+import type { JsonRequest, LlmClient } from "@/lib/llm/types";
 import { fakeClient, message } from "../helpers/fake-anthropic";
 
 const schema = z.object({ title: z.string().min(3), count: z.number().int().max(5) });
@@ -12,7 +13,7 @@ function call(replies: ReturnType<typeof message>[], onUsage = vi.fn(async () =>
     model: "claude-haiku-5-5",
     purpose: "SCORE",
     schema,
-    system: [{ type: "text", text: "system" }],
+    system: [{ text: "system" }],
     messages: [{ role: "user", content: "go" }],
     maxTokens: 1000,
     onUsage,
@@ -64,6 +65,45 @@ describe("callStructured", () => {
     ]);
     await expect(promise).resolves.toMatchObject({ attempts: 2 });
     expect(String(requests[1]!.messages[2]!.content)).toMatch(/cut off/);
+  });
+
+  it("works with any LlmClient, not just Anthropic", async () => {
+    const seen: JsonRequest[] = [];
+    const client: LlmClient = {
+      generateJson: async (request) => {
+        seen.push(structuredClone({ ...request, schema: undefined }) as unknown as JsonRequest);
+        return {
+          text: seen.length === 1 ? '{"title":"Hi","count":1}' : '{"title":"Hallo","count":1}',
+          stopReason: "complete",
+          usage: { inputTokens: 10, outputTokens: 5, cacheReadTokens: 0, cacheWriteTokens: 0 },
+        };
+      },
+      classifyError: () => undefined,
+    };
+    const result = await callStructured({
+      client,
+      model: "other-model",
+      purpose: "SCORE",
+      schema,
+      system: [{ text: "system", cacheable: true }],
+      messages: [{ role: "user", content: "go" }],
+      maxTokens: 100,
+      onUsage: async () => {},
+    });
+    expect(result).toMatchObject({ data: { title: "Hallo", count: 1 }, attempts: 2 });
+    expect(seen[0]).toMatchObject({
+      model: "other-model",
+      purpose: "SCORE",
+      system: [{ text: "system", cacheable: true }],
+      maxTokens: 100,
+    });
+    // The retry is built from neutral messages too.
+    expect(seen[1]!.messages.at(-2)).toEqual({
+      role: "assistant",
+      content: '{"title":"Hi","count":1}',
+    });
+    // Unknown model: priced at the fallback (most expensive) rate card, so the cost guard still works.
+    expect(result.costUsd).toBeCloseTo((2 * (10 * 4 + 5 * 20)) / 1e6, 8);
   });
 
   it("throws a refusal error without retrying", async () => {

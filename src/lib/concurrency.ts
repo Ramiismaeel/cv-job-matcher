@@ -32,6 +32,6 @@ export function createLimiter(max: number): Limiter {
     });
 }
 
-/** Shared limiters (spec: 2–3 concurrent requests to Claude and to the BA API). */
-export const claudeLimiter = createLimiter(3);
+/** Shared limiters (spec: 2–3 concurrent requests to the LLM and to the BA API). */
+export const llmLimiter = createLimiter(3);
 export const jobSourceLimiter = createLimiter(3);

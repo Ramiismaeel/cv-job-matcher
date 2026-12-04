@@ -1,4 +1,5 @@
 import "server-only";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { env } from "@/env";
@@ -17,6 +18,10 @@ export async function clearSessionCookie(): Promise<void> {
 /** Current session (validated signature, expiry and user still configured), or null. */
 export async function getSession(): Promise<SessionPayload | null> {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  // The expiry check reads the current time. With Partial Prefetching the App Shell is
+  // prerendered with cookies available, so wait for the real request before checking:
+  // a prerendered "now" would be stale. Resolves immediately at request time.
+  await io();
   const session = await verifySession(token, env.AUTH_SECRET);
   if (!session) return null;
   // A user removed from AUTH_USERS loses access immediately.

@@ -1,5 +1,5 @@
 import type Anthropic from "@anthropic-ai/sdk";
-import type { MessagesClient } from "@/lib/llm/client";
+import { createAnthropicClient, type AnthropicMessages } from "@/lib/llm/providers/anthropic";
 
 type Reply = Partial<Anthropic.Message> & { text?: string };
 
@@ -24,10 +24,13 @@ export function message(reply: Reply): Anthropic.Message {
   } as Anthropic.Message;
 }
 
-/** Fake client returning queued replies in order and recording each request. */
+/**
+ * `LlmClient` backed by the real Anthropic adapter over a fake SDK: returns queued
+ * replies in order and records each Messages API request the adapter builds.
+ */
 export function fakeClient(replies: Anthropic.Message[]) {
   const requests: Anthropic.MessageCreateParamsNonStreaming[] = [];
-  const client = {
+  const sdk = {
     messages: {
       create: async (params: Anthropic.MessageCreateParamsNonStreaming) => {
         // Snapshot: the caller mutates its messages array between attempts.
@@ -37,6 +40,6 @@ export function fakeClient(replies: Anthropic.Message[]) {
         return next;
       },
     },
-  } as unknown as MessagesClient;
-  return { client, requests };
+  } as unknown as AnthropicMessages;
+  return { client: createAnthropicClient(sdk), requests };
 }

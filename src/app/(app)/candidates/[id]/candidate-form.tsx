@@ -408,7 +408,10 @@ export function CandidateForm({
                         )
                       }
                     >
-                      <SelectTrigger className="w-56" aria-label={t.candidate.fields.languageLevel}>
+                      <SelectTrigger
+                        className="w-36 shrink-0 sm:w-56"
+                        aria-label={t.candidate.fields.languageLevel}
+                      >
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -468,7 +471,7 @@ export function CandidateForm({
             <AlertDescription>{formError}</AlertDescription>
           </Alert>
         ) : null}
-        <Button type="submit" size="lg" disabled={pending}>
+        <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={pending}>
           {pending ? <Loader2 className="animate-spin" aria-hidden /> : null}
           {pending ? t.candidate.submitting : t.candidate.submit}
         </Button>

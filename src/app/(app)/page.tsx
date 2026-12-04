@@ -24,7 +24,7 @@ import { format, t } from "@/i18n";
 export default function HomePage({ searchParams }: PageProps<"/">) {
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-2xl font-semibold tracking-tight">{t.home.title}</h1>
         <Button asChild>
           <Link href="/candidates/new">
