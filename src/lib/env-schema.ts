@@ -61,6 +61,11 @@ export const envSchema = z.object({
   CLAUDE_MODEL_FAST: z.string().min(1).default("claude-haiku-5-5"),
   CLAUDE_MODEL_WRITER: z.string().min(1).default("claude-haiku-5-5"),
   MAX_COST_PER_RUN_USD: z.coerce.number().positive().default(0.75),
+  /** Optional monthly AI budget; the header then shows how much of it is left. */
+  AI_MONTHLY_BUDGET_USD: z.preprocess(
+    (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
+    z.coerce.number().positive().optional(),
+  ),
 
   AUTH_SECRET: z.string().min(32, "must be at least 32 characters (use `openssl rand -base64 48`)"),
   AUTH_USERS: authUsers,

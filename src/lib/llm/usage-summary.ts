@@ -72,6 +72,25 @@ export function usagePeriodStarts(now: Date, timeZone: string): { today: Date; m
   };
 }
 
+export interface BudgetStatus {
+  budgetUsd: number;
+  remainingUsd: number;
+  /** Share of the budget used, 0–1 (capped at 1). */
+  usedShare: number;
+  exceeded: boolean;
+}
+
+/** Remaining monthly budget; null when no budget is configured. */
+export function budgetStatus(spentUsd: number, budgetUsd: number | undefined): BudgetStatus | null {
+  if (budgetUsd === undefined || budgetUsd <= 0) return null;
+  return {
+    budgetUsd,
+    remainingUsd: Math.max(0, budgetUsd - spentUsd),
+    usedShare: Math.min(1, spentUsd / budgetUsd),
+    exceeded: spentUsd > budgetUsd,
+  };
+}
+
 export async function summarizeUsage(
   store: UsageSummaryStore,
   now: Date,
