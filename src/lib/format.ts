@@ -21,6 +21,19 @@ export function formatUsd(value: number): string {
   }).format(value);
 }
 
+/** Token counts, compact: "850", "12.400", "1,3 Mio.". */
+export function formatTokens(value: number): string {
+  return new Intl.NumberFormat("de-DE", {
+    notation: value >= 1_000_000 ? "compact" : "standard",
+    maximumFractionDigits: 1,
+  }).format(value);
+}
+
+/** Month name of `date` in `timeZone`, e.g. "Dezember". */
+export function formatMonth(date: Date, timeZone = "Europe/Berlin"): string {
+  return new Intl.DateTimeFormat("de-DE", { month: "long", timeZone }).format(date);
+}
+
 export function formatKm(value: number | null | undefined): string {
   if (value === null || value === undefined) return "–";
   return `${new Intl.NumberFormat("de-DE", { maximumFractionDigits: 0 }).format(value)} km`;
