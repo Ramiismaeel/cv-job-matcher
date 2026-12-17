@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { summarizeUsage, usagePeriodStarts, type UsageTotals } from "@/lib/llm/usage-summary";
+import {
+  budgetStatus,
+  summarizeUsage,
+  usagePeriodStarts,
+  type UsageTotals,
+} from "@/lib/llm/usage-summary";
 
 describe("usagePeriodStarts", () => {
   it("uses local midnight in Berlin (winter, UTC+1)", () => {
@@ -57,5 +62,29 @@ describe("summarizeUsage", () => {
     expect(asked.sort()).toEqual(["2026-05-01T00:00:00.000Z", "2026-05-15T00:00:00.000Z"]);
     expect(summary.today.costUsd).toBe(0.25);
     expect(summary.month.costUsd).toBe(1.5);
+  });
+});
+
+describe("budgetStatus", () => {
+  it("is null without a budget", () => {
+    expect(budgetStatus(3, undefined)).toBeNull();
+  });
+
+  it("returns what is left of the budget", () => {
+    expect(budgetStatus(5, 20)).toEqual({
+      budgetUsd: 20,
+      remainingUsd: 15,
+      usedShare: 0.25,
+      exceeded: false,
+    });
+  });
+
+  it("caps at zero remaining when the budget is exceeded", () => {
+    expect(budgetStatus(25, 20)).toEqual({
+      budgetUsd: 20,
+      remainingUsd: 0,
+      usedShare: 1,
+      exceeded: true,
+    });
   });
 });

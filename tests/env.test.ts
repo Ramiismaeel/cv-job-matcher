@@ -19,6 +19,7 @@ describe("parseEnv", () => {
     expect(env.CLAUDE_MODEL_FAST).toBe("claude-haiku-5-5");
     expect(env.CLAUDE_MODEL_WRITER).toBe("claude-haiku-5-5");
     expect(env.MAX_COST_PER_RUN_USD).toBe(0.75);
+    expect(env.AI_MONTHLY_BUDGET_USD).toBeUndefined();
     expect(env.RETENTION_DAYS).toBe(30);
     expect(env.APP_TIMEZONE).toBe("Europe/Berlin");
     expect(env.SOURCE_ARBEITNOW_ENABLED).toBe(false);
@@ -36,6 +37,12 @@ describe("parseEnv", () => {
     expect(env.SOURCE_ARBEITNOW_ENABLED).toBe(true);
     expect(env.MAX_COST_PER_RUN_USD).toBe(1.5);
     expect(env.ADZUNA_APP_ID).toBeUndefined();
+  });
+
+  it("parses the optional monthly AI budget", () => {
+    expect(parseEnv({ ...base, AI_MONTHLY_BUDGET_USD: "25" }).AI_MONTHLY_BUDGET_USD).toBe(25);
+    expect(parseEnv({ ...base, AI_MONTHLY_BUDGET_USD: " " }).AI_MONTHLY_BUDGET_USD).toBeUndefined();
+    expect(() => parseEnv({ ...base, AI_MONTHLY_BUDGET_USD: "-1" })).toThrow();
   });
 
   it("lists every problem without echoing secret values", () => {

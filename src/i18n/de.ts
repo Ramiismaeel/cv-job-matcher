@@ -29,6 +29,13 @@ export const de = {
     month: "{month}",
     calls: "{count} Aufrufe",
     tokens: "{input} Eingabe- / {output} Ausgabe-Tokens",
+    budgetLabel: "{remaining} übrig",
+    budgetExceeded: "Budget überschritten",
+    budgetLine: "Budget {month}: {used} von {budget} verbraucht, {remaining} übrig",
+    budgetExceededLine: "Budget {month}: {used} von {budget} verbraucht, um {over} überschritten",
+    budgetAriaLabel: "KI-Budget: {remaining} von {budget} im {month} übrig. Details anzeigen.",
+    noBudget:
+      "Für eine Anzeige des Restbudgets AI_MONTHLY_BUDGET_USD festlegen (Monatsbudget in USD).",
     note: "Berechnet aus den Claude-Aufrufen dieser App zu Listenpreisen. Die tatsächliche Abrechnung steht in der Anthropic Console.",
   },
   errorPage: {
