@@ -170,9 +170,10 @@ model Letter {
 model LlmUsage {
   id               String     @id @default(cuid())
   runId            String?
-  run              SearchRun? @relation(fields: [runId], references: [id], onDelete: Cascade)
+  /// SetNull: usage rows hold no personal data and keep the usage totals complete.
+  run              SearchRun? @relation(fields: [runId], references: [id], onDelete: SetNull)
   candidateId      String?
-  candidate        Candidate? @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  candidate        Candidate? @relation(fields: [candidateId], references: [id], onDelete: SetNull)
   purpose          LlmPurpose
   model            String
   inputTokens      Int

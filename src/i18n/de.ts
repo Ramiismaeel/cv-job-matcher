@@ -22,6 +22,15 @@ export const de = {
     notFound: "Nicht gefunden.",
     home: "Zur Startseite",
   },
+  usage: {
+    label: "KI-Kosten {month}",
+    ariaLabel: "KI-Nutzung: {cost} im {month}. Details anzeigen.",
+    today: "Heute",
+    month: "{month}",
+    calls: "{count} Aufrufe",
+    tokens: "{input} Eingabe- / {output} Ausgabe-Tokens",
+    note: "Berechnet aus den Claude-Aufrufen dieser App zu Listenpreisen. Die tatsächliche Abrechnung steht in der Anthropic Console.",
+  },
   errorPage: {
     title: "Diese Seite konnte nicht geladen werden.",
     hint: "Bitte erneut versuchen. Bleibt der Fehler bestehen, die Seite neu laden oder sich neu anmelden.",

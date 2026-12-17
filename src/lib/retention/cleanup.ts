@@ -25,7 +25,7 @@ export interface RetentionStore {
    * updated since), plus unfinished uploads created before `abandonedBefore`. Oldest first.
    */
   expired(idleBefore: Date, abandonedBefore: Date, limit: number): Promise<CandidateFootprint[]>;
-  /** Deletes the candidate row; runs, matches, letters and usage rows cascade. */
+  /** Deletes the candidate row; runs, matches and letters cascade; usage rows stay (no personal data) with their ids cleared. */
   deleteCandidate(candidateId: string): Promise<void>;
   /** Cached job ads fetched before `before` that no run references any more. */
   deleteUnusedJobs(before: Date): Promise<number>;
